@@ -14,6 +14,7 @@ export const JOB_SHORT_DESCS: Record<string, string> = {
   'view-youtube':   'Xem video 3p, like & subscribe',
   'music-vote':     'Nghe 2 đoạn nhạc, chọn bài hay hơn',
   'poster-design':  'Thiết kế poster fanmade bằng Canva',
+  'seeding-vinfast': 'Thả tim & bình luận bài viết VinFast',
   [STORY_CHOICE_JOB_ID]: jobsData[STORY_CHOICE_JOB_ID].cardDesc,
   'post-threads': 'Đăng bài tuyển CTV lên Threads nhận thưởng',
   'daily_threads': 'Đăng bài mỗi ngày, nhập link nhận xu',

@@ -309,6 +309,44 @@ export const jobsData: Record<string, any> = {
   },
 
   // ==============================================
+  // JOB SEEDING VINFAST (thả tim + bình luận bài viết Facebook, 1 ảnh bằng chứng)
+  // ==============================================
+
+  // Trang /job/seeding-vinfast dùng giao diện job cơ bản gọn (BASIC_TIER_IDS trong JobDetailView), nộp bằng chứng qua form
+  // chung SubmitReportView, mỗi tài khoản làm 1 lần. Đặt trước nhóm rạp phim để đứng đầu nhóm "GIỚI HẠN — CHỈ LÀM 1 LẦN".
+  'seeding-vinfast': {
+    title: "SEEDING VINFAST",
+    reward: "25.000 xu",
+    color: "text-cyan-400",
+    badge: "MỚI 🚗",
+    warning: "Không xoá bài đăng, huỷ follow hoặc rời nhóm sau khi hoàn thành. Tài khoản phải là tài khoản thật, không dùng tài khoản ảo/clone.",
+    steps: [
+      {
+        id: 1,
+        title: "TRUY CẬP BÀI VIẾT VINFAST",
+        content: "Nhiệm vụ của bạn là hỗ trợ tương tác tích cực cho chiến dịch mới của VinFast. Nhấn nút dưới đây để mở bài viết Fanpage đích.",
+        downloadLink: "https://www.facebook.com/photo?fbid=1290890003259251&set=a.562483936099865",
+        buttonText: "👉 MỞ BÀI VIẾT"
+      },
+      {
+        id: 2,
+        title: "THẢ TIM VÀ BÌNH LUẬN TÍCH CỰC",
+        content: "Nhấn thả tim (Tuyệt vời/Thương thương) vào bài viết. Viết một bình luận khen ngợi xe hoặc chiến dịch (VD: Xe đẹp quá, tự hào xe Việt...)."
+      },
+      {
+        id: 3,
+        title: "CHỤP ẢNH BẰNG CHỨNG",
+        content: "Chụp ảnh màn hình điện thoại hiển thị rõ icon thả tim và bình luận của bạn nằm trên bài viết đó."
+      },
+      {
+        id: 4,
+        title: "GỬI BÁO CÁO",
+        content: "Bấm \"Nộp bằng chứng ngay\" và gửi ảnh lên hệ thống để Admin duyệt tiền ngay nhé."
+      }
+    ]
+  },
+
+  // ==============================================
   // NHÓM JOB CINEMA RẠP PHIM
   // ==============================================
 
@@ -326,7 +364,7 @@ export const jobsData: Record<string, any> = {
 
   'review-cinema': {
     title: "ĐÁNH GIÁ 5 SAO RẠP PHIM",
-    reward: "10.000 xu",
+    reward: "25.000 xu",
     color: "text-amber-400",
     badge: "CƠ BẢN",
     steps: [
@@ -338,7 +376,7 @@ export const jobsData: Record<string, any> = {
 
   'checkin-cinema': {
     title: "CHECK-IN TẠI RẠP + ĐĂNG MẠNG XÃ HỘI",
-    reward: "10.000 xu",
+    reward: "25.000 xu",
     color: "text-rose-400",
     badge: "HOT 🎬",
     steps: [
@@ -350,9 +388,12 @@ export const jobsData: Record<string, any> = {
 
   'survey-cinema': {
     title: "KHẢO SÁT THÓI QUEN XEM PHIM",
-    reward: "10.000 xu",
+    reward: "5.000 xu",
     color: "text-violet-400",
     badge: "SURVEY 📋",
+    // Nhóm hiển thị trong popup "Công việc dễ làm" (mobile): "survey" = khối CÔNG VIỆC KHẢO SÁT. Job giới hạn không có field này
+    // nằm ở khối CÔNG VIỆC TƯƠNG TÁC MXH (basicLimitedGroups trong App.vue).
+    displayGroup: "survey",
     steps: [
       { id: 1, title: "Trả lời 5 câu hỏi khảo sát", content: "Trả lời 5 câu hỏi trắc nghiệm về thói quen xem phim của bạn. Kết quả được ghi nhận tức thì, xu vào ví ngay khi hoàn thành." }
     ]
@@ -364,7 +405,7 @@ export const jobsData: Record<string, any> = {
 
   'view-tiktok': {
     title: "CÀY VIEW TIKTOK",
-    reward: "10.000 xu",
+    reward: "25.000 xu",
     color: "text-pink-400",
     badge: "HOT 🔥",
     warning: "Không xoá bài đăng, huỷ follow hoặc rời nhóm sau khi hoàn thành. Tài khoản phải là tài khoản thật, không dùng tài khoản ảo/clone.",
@@ -396,7 +437,7 @@ export const jobsData: Record<string, any> = {
 
   'view-youtube': {
     title: "CÀY VIEW YOUTUBE",
-    reward: "10.000 xu",
+    reward: "25.000 xu",
     color: "text-red-500",
     badge: "HOT 🔥",
     warning: "Không xoá bài đăng, huỷ follow hoặc rời nhóm sau khi hoàn thành. Tài khoản phải là tài khoản thật, không dùng tài khoản ảo/clone.",
@@ -435,9 +476,10 @@ export const jobsData: Record<string, any> = {
   // Chưa có file thì popup báo "chưa có nhạc" và khóa nút gửi đánh giá.
   'music-vote': {
     title: "NGHE NHẠC – CHỌN BÀI HAY HƠN",
-    reward: "10.000 xu",
+    reward: "5.000 xu",
     color: "text-yellow-400",
     badge: "MỚI 🎧",
+    displayGroup: "survey",
     shortDesc: "Nghe 2 đoạn nhạc ngắn và chọn đoạn mà bạn thấy hay, bắt tai hơn.",
     // A = "Until You" (02:08–02:31), B = "Where Have You Gone" (01:00–01:27) — Admin đối chiếu musicChoice A/B theo đây
     audioTracks: [
@@ -494,9 +536,10 @@ export const jobsData: Record<string, any> = {
   // icon / cardDesc dùng chung cho card job (App.vue, JobSection.vue) — sửa ở đây là mọi nơi cùng đổi.
   'story-choice': {
     title: "ĐỌC TRUYỆN – CHỌN CÁCH XỬ LÝ",
-    reward: "15.000 xu",
+    reward: "5.000 xu",
     color: "text-rose-400",
     badge: "MỚI 📖",
+    displayGroup: "survey",
     icon: "📖",
     cardDesc: "Đọc truyện ngắn, chọn cách xử lý A/B/C",
     shortDesc: "Đọc một câu chuyện ngắn và chọn cách xử lý theo suy nghĩ của bạn.",
@@ -547,9 +590,10 @@ export const jobsData: Record<string, any> = {
 
   'join-zalo': {
     title: "NHÓM ZALO",
-    reward: "10.000 xu",
+    reward: "5.000 xu",
     color: "text-blue-500",
     badge: "CƠ BẢN",
+    displayGroup: "survey",
       steps: [
       {
         id: 1,

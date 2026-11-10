@@ -34,7 +34,8 @@ const closeImage = () => { selectedImage.value = null }
 // --- Dynamic job options từ Firestore + jobs.ts ---
 const { vipJobs, ready: vipJobsReady } = useVipJobs()
 
-const BASIC_JOB_IDS = ['follow-cgv', 'review-cinema', 'checkin-cinema', 'survey-cinema', 'join-zalo', 'view-tiktok', 'view-youtube']
+// 'follow-cgv' (FOLLOW FANPAGE RẠP PHIM) đã gỡ khỏi web nên không còn trong danh sách chọn job — xem REMOVED_JOB_IDS ở App.vue
+const BASIC_JOB_IDS = ['seeding-vinfast', 'review-cinema', 'checkin-cinema', 'survey-cinema', 'join-zalo', 'view-tiktok', 'view-youtube']
 const VIP_JOB_IDS_SUBMIT = ['liobank', 'app-chung-khoan-3', 'app-chung-khoan-4', 'msb-bank', 'vpbank', 'app-chung-khoan', 'app-chung-khoan-2', 'abbank', 'momo']
 
 // VIP ngân hàng dùng chung form này nhưng KHÔNG được tự điền họ tên/SĐT từ hồ sơ web —
@@ -320,7 +321,7 @@ const submitReport = async () => {
     }
 
     // Chặn làm lại: các job tương tác chỉ được làm 1 lần duy nhất
-    const oneTimeJobs = ['follow-cgv', 'review-cinema', 'checkin-cinema', 'survey-cinema', 'post-threads', 'join-zalo', 'view-tiktok', 'view-youtube']
+    const oneTimeJobs = ['follow-cgv', 'review-cinema', 'checkin-cinema', 'survey-cinema', 'post-threads', 'join-zalo', 'view-tiktok', 'view-youtube', 'seeding-vinfast']
 
     if (oneTimeJobs.includes(selectedJob.value.id)) {
       // Query theo jobId (report mới) VÀ jobName (report cũ có thể không có jobId)

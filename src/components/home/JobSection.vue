@@ -62,6 +62,7 @@ const getJobIcon = (id: string) => {
     'view-youtube':   { t: '▶️', c: 'text-white' },
     'music-vote':     { t: '🎧', c: 'text-white' },
     'poster-design':  { t: '🎨', c: 'text-white' },
+    'seeding-vinfast': { t: '🚗', c: 'text-white' },
     [STORY_CHOICE_JOB_ID]: { t: jobsData[STORY_CHOICE_JOB_ID].icon, c: 'text-white' },
     'post-threads': { t: '🧵', c: 'text-white' },
     'daily_threads': { t: '🧵', c: 'text-white' },

@@ -533,9 +533,10 @@ const BANK_ACCOUNT_JOB_IDS = ['vietcombank', 'mbv-bank', 'shopee-pay', 'lpbank-p
 // ID đúng là "referral_abbank" (không phải "referral-hub") để chắc chắn cập nhật ra ngoài user.
 const LEGACY_VIP_JOB_IDS = ['referral-hub']
 
-// Job thường (tab JOB KHÁC): mọi jobId đang / đã từng ghi vào `reports` — jobs.ts + job cũ đã gỡ (seeding-vinfast, google-map,
-// zalo_kokomi). Đơn có jobId ngoài 3 danh sách (VIP / thường / Threads) hoặc thiếu jobId (đơn trước 20/05/2026) vẫn được tìm qua
-// bước quét bổ sung của useAdminReportSources — thêm job mới vào đây để khỏi phải quét.
+// Job thường (tab JOB KHÁC): mọi jobId đang / đã từng ghi vào `reports` — jobs.ts (kể cả follow-cgv, poster-design đã gỡ khỏi
+// web nhưng còn đơn cũ) + job cũ không còn trong jobs.ts (google-map, zalo_kokomi). Đơn có jobId ngoài 3 danh sách (VIP / thường /
+// Threads) hoặc thiếu jobId (đơn trước 20/05/2026) vẫn được tìm qua bước quét bổ sung của useAdminReportSources — thêm job mới vào
+// đây để khỏi phải quét.
 const OTHER_JOB_IDS = ['follow-cgv', 'review-cinema', 'checkin-cinema', 'survey-cinema', 'join-zalo', 'view-tiktok', 'view-youtube', 'music-vote', 'poster-design', 'story-choice', 'post-threads', 'daily_threads', 'seeding-vinfast', 'google-map', 'zalo_kokomi']
 
 // Nguồn đơn 2 tab APP NGÂN HÀNG / JOB KHÁC — reports.value là danh sách gộp nên duyệt / từ chối / duyệt hàng loạt giữ nguyên

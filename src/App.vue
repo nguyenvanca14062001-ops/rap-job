@@ -44,7 +44,7 @@ import { JOB_SHORT_DESCS } from '@/utils/jobShortDesc'
 const jobIconMap: Record<string, string> = {
   'follow-cgv': '🎬', 'review-cinema': '⭐', 'checkin-cinema': '📸',
   'survey-cinema': '📋', 'post-threads': '🧵', 'join-zalo': '💬',
-  'view-tiktok': '🎵', 'view-youtube': '▶️', 'music-vote': '🎧', 'poster-design': '🎨',
+  'view-tiktok': '🎵', 'view-youtube': '▶️', 'music-vote': '🎧', 'poster-design': '🎨', 'seeding-vinfast': '🚗',
   [STORY_CHOICE_JOB_ID]: jobsData[STORY_CHOICE_JOB_ID].icon,
   [THREADS_COMMENT_JOB_ID]: jobsData[THREADS_COMMENT_JOB_ID].icon,
   [THREADS_SEEDING_JOB_ID]: jobsData[THREADS_SEEDING_JOB_ID].icon,
@@ -85,9 +85,10 @@ function applyPostThreadsConfig(result: Record<string, any>): Record<string, any
 }
 
 // Job đã gỡ khỏi web: bỏ khỏi kết quả merge nên không còn ở popup "Công việc dễ làm", trang chủ khách và lưới desktop —
-// user không mở/nộp đơn mới được. Vẫn giữ trong jobs.ts vì Admin lấy mức thưởng ở đó để duyệt nốt đơn cũ (tab DUYỆT
-// THREADS – SEEDING). Muốn mở lại job thì xoá id khỏi danh sách này.
-const REMOVED_JOB_IDS = [THREADS_COMMENT_JOB_ID, THREADS_SEEDING_JOB_ID]
+// user không mở/nộp đơn mới được. Vẫn giữ trong jobs.ts vì Admin lấy mức thưởng ở đó để duyệt nốt đơn cũ (tab JOB KHÁC /
+// DUYỆT THREADS – SEEDING). Muốn mở lại job thì xoá id khỏi danh sách này — riêng 'follow-cgv' (FOLLOW FANPAGE RẠP PHIM)
+// thêm lại cả vào BASIC_JOB_IDS của SubmitReportView để form nộp bằng chứng có job đó.
+const REMOVED_JOB_IDS = [THREADS_COMMENT_JOB_ID, THREADS_SEEDING_JOB_ID, 'follow-cgv', POSTER_DESIGN_JOB_ID]
 function dropRemovedJobs(result: Record<string, any>): Record<string, any> {
   for (const id of REMOVED_JOB_IDS) delete result[id]
   return result
@@ -193,6 +194,24 @@ const basicUnlimitedIds = computed(() => UNLIMITED_BASIC_IDS.filter(id => id in 
 const basicLimitedIds = computed(() =>
   Object.keys(mergedJobs.value).filter(id => !VIP_IDS.includes(id) && !UNLIMITED_BASIC_IDS.includes(id) && !CONSOLIDATED_INTO_FRIEND_REFERRAL_HUB.includes(id))
 )
+// Popup "Công việc dễ làm": job giới hạn chia 2 khối theo field displayGroup trong jobs.ts — 'survey' = CÔNG VIỆC KHẢO SÁT, không có
+// field = CÔNG VIỆC TƯƠNG TÁC MXH (job giới hạn mới thêm tự vào khối này). Thứ tự trong khối giữ như basicLimitedIds.
+// Khảo sát 4 cột (4 job nằm 1 hàng; < 360px còn 2 cột), MXH 3 cột — để cả popup vừa 1 khung hình từ 375×667.
+const basicLimitedGroups = computed(() => {
+  const isSurvey = (id: string) => mergedJobs.value[id]?.displayGroup === 'survey'
+  return [
+    {
+      key: 'survey', label: 'Công việc khảo sát', ids: basicLimitedIds.value.filter(isSurvey),
+      dotClass: 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.7)]', textClass: 'text-amber-300',
+      lineClass: 'from-amber-400/30', gridClass: 'grid-cols-2 min-[360px]:grid-cols-4',
+    },
+    {
+      key: 'social', label: 'Công việc tương tác MXH', ids: basicLimitedIds.value.filter(id => !isSurvey(id)),
+      dotClass: 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.7)]', textClass: 'text-sky-300',
+      lineClass: 'from-sky-400/30', gridClass: 'grid-cols-3',
+    },
+  ]
+})
 
 // --- Age confirmation modal (mobile bottom sheet) ---
 const showAgeConfirmModal = ref(false)
@@ -686,7 +705,7 @@ const handleReceiveJob = (jobId: string) => {
 // trang này. 'daily_threads' = "Đăng bài Threads" (job 'post-threads' đang bị Admin ẩn).
 const GUEST_LANDING_ORDER = [
   MUSIC_VOTE_JOB_ID, STORY_CHOICE_JOB_ID, 'view-tiktok', 'daily_threads', 'view-youtube', THREADS_COMMENT_JOB_ID,
-  THREADS_SEEDING_JOB_ID, 'follow-cgv', 'review-cinema', 'checkin-cinema', 'survey-cinema',
+  THREADS_SEEDING_JOB_ID, 'seeding-vinfast', 'follow-cgv', 'review-cinema', 'checkin-cinema', 'survey-cinema',
 ]
 const GUEST_LANDING_EXCLUDED = [POSTER_DESIGN_JOB_ID, 'join-zalo']
 const guestLandingJobIds = computed(() => {
@@ -706,6 +725,7 @@ const GUEST_TILE_SHORT_TITLES: Record<string, string> = {
   'CÀY VIEW YOUTUBE': 'Cày view YouTube',
   'BÌNH LUẬN DẠO': 'Bình luận dạo',
   'ĐĂNG BÀI THREADS – SEEDING': 'Threads – Seeding',
+  'SEEDING VINFAST': 'Seeding VinFast',
   'FOLLOW FANPAGE RẠP PHIM': 'Follow Fanpage',
   'ĐÁNH GIÁ 5 SAO RẠP PHIM': 'Đánh giá 5\u00a0sao',
   'CHECK-IN TẠI RẠP + ĐĂNG MẠNG XÃ HỘI': 'Check\u2011in tại\u00a0rạp',
@@ -1143,7 +1163,7 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
                  <div class="w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/20 flex items-center justify-center text-xl shrink-0">⚡</div>
                  <div class="flex-1 min-w-0">
                    <p class="text-white text-[12.5px] font-black italic uppercase tracking-tight truncate">Công việc cơ bản</p>
-                   <p class="text-yellow-400 text-[13px] font-black italic tracking-tighter">10.000 – 20.000 xu / job</p>
+                   <p class="text-yellow-400 text-[13px] font-black italic tracking-tighter">5.000 – 25.000 xu / job</p>
                  </div>
                  <button @click="activePopup = 'cong-viec'; jobCategory = 'basic'" class="shrink-0 bg-red-600 active:bg-red-500 text-white px-4 py-2.5 rounded-xl text-[10.5px] font-black uppercase tracking-wide">Đăng ký</button>
                </div>
@@ -1383,7 +1403,7 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
               <div class="w-11 h-11 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-xl shrink-0">⚡</div>
               <div class="flex-1 min-w-0">
                 <p class="text-white text-[13px] font-semibold leading-tight">Công việc dễ làm</p>
-                <p class="text-red-400 text-[11px] font-semibold mt-0.5">10K – 30K xu / job</p>
+                <p class="text-red-400 text-[11px] font-semibold mt-0.5">5K – 30K xu / job</p>
               </div>
               <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
@@ -1400,8 +1420,9 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
           </div>
 
           <!-- SCREEN 2a: Basic jobs — bố cục kiểu Máy Task (giữ nguyên tông tối Rạp Job): card quảng bá Công việc VIP ở đầu;
-               nhóm "Không giới hạn" = card ngang full-width; nhóm "Giới hạn" = lưới card nhỏ 3 cột (2 cột khi màn < 360px).
-               Khoảng cách/padding đã thu gọn (gap 6px) để màn ~390×844 thấy hết banner VIP + 3 job không giới hạn + lưới job giới hạn. -->
+               nhóm "Không giới hạn" = card ngang full-width; job giới hạn chia 2 khối lưới card nhỏ: CÔNG VIỆC KHẢO SÁT (4 cột,
+               2 cột khi màn < 360px) + CÔNG VIỆC TƯƠNG TÁC MXH (3 cột). Khoảng cách/padding đã thu gọn (gap 6px, card py 4px) để
+               từ 375×667 thấy hết banner VIP + job không giới hạn + 2 khối job giới hạn không cần cuộn. -->
           <div v-else-if="jobCategory === 'basic'" class="overflow-y-auto overscroll-y-contain flex-1 px-2 pt-1.5 pb-2 flex flex-col gap-1.5">
 
             <!-- Card Công việc VIP (tông vàng VIP của Rạp Job) — 1 hàng gọn: 👑 + tên/badge thưởng + nút nhỏ "Khám phá"; bấm cả card
@@ -1468,33 +1489,41 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
               </button>
             </template>
 
-            <div class="flex items-center gap-1.5 px-0.5 pt-0.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.7)] shrink-0"></span>
-              <p class="text-slate-400 text-[9.5px] font-black uppercase tracking-widest">Giới hạn — chỉ làm 1 lần</p>
-            </div>
-            <!-- auto-rows-fr: mọi hàng cao bằng nhau (theo card cao nhất); thêm job mới trong code thì lưới tự thêm hàng, vùng danh sách cuộn dọc -->
-            <div class="grid grid-cols-2 min-[360px]:grid-cols-3 auto-rows-fr gap-1.5">
-              <template v-for="id in basicLimitedIds" :key="id">
-                <button @click="handleReceiveJob(id as string)"
-                  class="min-w-0 flex flex-col px-1.5 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] active:bg-white/[0.07] transition-colors text-left"
-                  :class="mergedJobs[id as string]?.paused ? 'opacity-50' : ''">
+            <!-- Job giới hạn (chỉ làm 1 lần): 2 khối CÔNG VIỆC KHẢO SÁT / CÔNG VIỆC TƯƠNG TÁC MXH (basicLimitedGroups) — tiêu đề 1 dòng
+                 (chấm thoi + chữ màu + vạch mờ), lưới card nhỏ. Khối không còn job (Admin ẩn hết) thì ẩn cả tiêu đề. -->
+            <template v-for="group in basicLimitedGroups" :key="group.key">
+              <div v-if="group.ids.length" class="flex flex-col gap-1">
+                <div class="flex items-center gap-1.5 px-0.5 pt-0.5">
+                  <span class="w-1.5 h-1.5 rotate-45 rounded-[1px] shrink-0" :class="group.dotClass"></span>
+                  <p class="shrink-0 text-[9.5px] font-black uppercase tracking-widest leading-tight" :class="group.textClass">{{ group.label }}</p>
+                  <span class="flex-1 h-px bg-gradient-to-r to-transparent" :class="group.lineClass"></span>
+                </div>
+                <!-- Mỗi hàng cao theo card cao nhất của hàng đó (card cùng hàng bằng nhau, số xu thẳng đáy) — hàng toàn tên ngắn không bị
+                     kéo cao theo hàng có tên 3 dòng; thêm job mới trong code thì lưới tự thêm hàng, vùng danh sách cuộn dọc -->
+                <div class="grid gap-1.5" :class="group.gridClass">
+                  <template v-for="id in group.ids" :key="id">
+                    <button @click="handleReceiveJob(id as string)"
+                      class="min-w-0 flex flex-col px-1 py-1 rounded-xl border border-white/10 bg-white/[0.03] active:bg-white/[0.07] transition-colors text-left"
+                      :class="mergedJobs[id as string]?.paused ? 'opacity-50' : ''">
 
-                  <!-- Trên: icon nhỏ (nhãn bên phải) + tên công việc tối đa 2 dòng -->
-                  <div class="flex items-center justify-between gap-1 min-w-0">
-                    <span class="text-[13px] leading-none shrink-0">{{ jobIconMap[id as string] || '🎯' }}</span>
-                    <span class="min-w-0 truncate text-[7px] font-bold uppercase leading-none px-1 py-[3px] rounded bg-white/10" :class="mergedJobs[id as string]?.paused ? 'text-slate-400' : getBadgeTextClass(mergedJobs[id as string]?.badge || 'CƠ BẢN')">
-                      {{ mergedJobs[id as string]?.paused ? 'TẠM DỪNG' : (mergedJobs[id as string]?.badge || 'CƠ BẢN') }}
-                    </span>
-                  </div>
-                  <p class="mt-0.5 text-white text-[10px] font-semibold leading-[1.25] line-clamp-2 wrap-break-word">{{ mergedJobs[id as string]?.title }}</p>
+                      <!-- Trên: icon nhỏ (nhãn bên phải) + tên công việc (cột hẹp thì xuống tối đa 4 dòng, không cắt chữ) -->
+                      <div class="flex items-center justify-between gap-1 min-w-0">
+                        <span class="text-[13px] leading-none shrink-0">{{ jobIconMap[id as string] || '🎯' }}</span>
+                        <span class="min-w-0 truncate text-[7px] font-bold uppercase leading-none px-1 py-[3px] rounded bg-white/10" :class="mergedJobs[id as string]?.paused ? 'text-slate-400' : getBadgeTextClass(mergedJobs[id as string]?.badge || 'CƠ BẢN')">
+                          {{ mergedJobs[id as string]?.paused ? 'TẠM DỪNG' : (mergedJobs[id as string]?.badge || 'CƠ BẢN') }}
+                        </span>
+                      </div>
+                      <p class="mt-0.5 text-white text-[10px] font-semibold leading-[1.25] line-clamp-4 wrap-break-word">{{ mergedJobs[id as string]?.title }}</p>
 
-                  <!-- Dưới: số xu thưởng (mt-auto để các card cùng hàng thẳng đáy) -->
-                  <p class="mt-auto pt-0.5 text-[11px] font-bold leading-[1.2] truncate" :class="mergedJobs[id as string]?.paused ? 'text-slate-500' : 'text-yellow-400'">
-                    {{ jobRewardText(id as string) }}
-                  </p>
-                </button>
-              </template>
-            </div>
+                      <!-- Dưới: số xu thưởng (mt-auto để các card cùng hàng thẳng đáy) -->
+                      <p class="mt-auto pt-0.5 text-[11px] font-bold leading-[1.2] truncate" :class="mergedJobs[id as string]?.paused ? 'text-slate-500' : 'text-yellow-400'">
+                        {{ jobRewardText(id as string) }}
+                      </p>
+                    </button>
+                  </template>
+                </div>
+              </div>
+            </template>
           </div>
 
           <!-- SCREEN 2b: VIP jobs — list 1 cột, tông amber nhẹ -->
