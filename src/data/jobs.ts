@@ -388,7 +388,8 @@ export const jobsData: Record<string, any> = {
 
   'survey-cinema': {
     title: "KHẢO SÁT THÓI QUEN XEM PHIM",
-    reward: "5.000 xu",
+    // Số xu Admin cộng khi duyệt (getTrustedReward) — đổi giá phải đổi cả REWARD trong SurveyView.vue (trang khảo sát + field reward của đơn)
+    reward: "10.000 xu",
     color: "text-violet-400",
     badge: "SURVEY 📋",
     // Nhóm hiển thị trong popup "Công việc dễ làm" (mobile): "survey" = khối CÔNG VIỆC KHẢO SÁT. Job giới hạn không có field này
@@ -590,7 +591,7 @@ export const jobsData: Record<string, any> = {
 
   'join-zalo': {
     title: "NHÓM ZALO",
-    reward: "5.000 xu",
+    reward: "10.000 xu",
     color: "text-blue-500",
     badge: "CƠ BẢN",
     displayGroup: "survey",

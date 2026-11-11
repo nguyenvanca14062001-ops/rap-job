@@ -3,11 +3,14 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth, db } from '@/firebase'
 import { serverTimestamp, collection, addDoc, query, where, getDocs } from 'firebase/firestore'
+import BasicJobSuccessModal from '@/components/BasicJobSuccessModal.vue'
 
 const router = useRouter()
+// CTA "Khám phá công việc VIP" trong popup thành công — App.vue openVipJobs() mở danh sách Công việc VIP
+const emit = defineEmits<{ (e: 'openVipJobs'): void }>()
 
 const SURVEY_ID = 'survey-cinema'
-const REWARD = 5000
+const REWARD = 10000 // phải khớp reward của 'survey-cinema' trong jobs.ts (Admin cộng xu theo số đó khi duyệt)
 
 const questions = [
   {
@@ -41,6 +44,8 @@ const currentQuestion = ref(0)
 const answers = ref<string[]>([])
 const submitting = ref(false)
 const done = ref(false)
+// Popup "GỬI ĐƠN THÀNH CÔNG!" (BasicJobSuccessModal) hiện đè lên màn hình CẢM ƠN BẠN ngay sau khi lưu đơn thành công
+const showSuccessPopup = ref(false)
 const alreadyDone = ref(false)
 const checking = ref(true)
 
@@ -107,11 +112,18 @@ const submitSurvey = async () => {
     })
 
     done.value = true
+    showSuccessPopup.value = true // chỉ khi addDoc thành công — lỗi thì vào catch (alert), không hiện popup
   } catch (e: any) {
     alert('Có lỗi xảy ra: ' + (e?.message || 'Vui lòng thử lại!'))
   } finally {
     submitting.value = false
   }
+}
+
+// Đóng popup trước rồi mới mở danh sách VIP (tránh 2 lớp phủ chồng nhau); ĐÃ HIỂU chỉ đóng popup, vẫn ở màn hình CẢM ƠN BẠN
+const exploreVipJobs = () => {
+  showSuccessPopup.value = false
+  emit('openVipJobs')
 }
 </script>
 
@@ -232,6 +244,8 @@ const submitSurvey = async () => {
         <p class="text-slate-500 text-[10px] tracking-[3px]">Đang ghi nhận kết quả...</p>
       </div>
     </div>
+
+    <BasicJobSuccessModal :show="showSuccessPopup" @close="showSuccessPopup = false" @explore-vip="exploreVipJobs" />
   </div>
 </template>
 

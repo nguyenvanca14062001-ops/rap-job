@@ -11,6 +11,7 @@ import { useVipJobs } from '@/composables/useVipJobs'
 import { jobsData } from '@/data/jobs'
 import { compressImage, MAX_UPLOAD_BYTES, perfMark, perfLog } from '@/utils/imageCompress'
 import { normalizePhone } from '@/utils/phone'
+import BasicJobSuccessModal from '@/components/BasicJobSuccessModal.vue'
 
 const props = defineProps<{
   userFullName?: string
@@ -18,6 +19,8 @@ const props = defineProps<{
   userBirthYear?: string
   username?: string
 }>()
+// CTA "Khám phá công việc VIP" trong popup thành công của job cơ bản — App.vue openVipJobs() mở danh sách Công việc VIP
+const emit = defineEmits<{ (e: 'openVipJobs'): void }>()
 
 const router = useRouter()
 const route = useRoute()
@@ -25,6 +28,9 @@ const isLoggedIn = ref(false)
 const userUid = ref('')
 const isLoading = ref(false)
 const showSuccessModal = ref(false)
+// jobId của đơn vừa lưu thành công: job cơ bản (BASIC_JOB_IDS) → popup mới BasicJobSuccessModal (có CTA Công việc VIP);
+// job VIP dùng chung form → giữ nguyên popup thành công cũ bên dưới template.
+const successJobId = ref('')
 const baseUrl = import.meta.env.BASE_URL
 
 const selectedImage = ref<string | null>(null)
@@ -37,6 +43,7 @@ const { vipJobs, ready: vipJobsReady } = useVipJobs()
 // 'follow-cgv' (FOLLOW FANPAGE RẠP PHIM) đã gỡ khỏi web nên không còn trong danh sách chọn job — xem REMOVED_JOB_IDS ở App.vue
 const BASIC_JOB_IDS = ['seeding-vinfast', 'review-cinema', 'checkin-cinema', 'survey-cinema', 'join-zalo', 'view-tiktok', 'view-youtube']
 const VIP_JOB_IDS_SUBMIT = ['liobank', 'app-chung-khoan-3', 'app-chung-khoan-4', 'msb-bank', 'vpbank', 'app-chung-khoan', 'app-chung-khoan-2', 'abbank', 'momo']
+const isBasicSuccess = computed(() => BASIC_JOB_IDS.includes(successJobId.value))
 
 // VIP ngân hàng dùng chung form này nhưng KHÔNG được tự điền họ tên/SĐT từ hồ sơ web —
 // user phải tự nhập thông tin chủ tài khoản ngân hàng để admin đối soát tách biệt với hồ sơ web.
@@ -457,6 +464,8 @@ const submitReport = async () => {
     await setDoc(reportRef, reportData)
     perfLog('Tạo report Firestore (H)', tSave)
 
+    // Chỉ tới đây khi upload + ghi Firestore đều thành công (lỗi → catch/alert, không hiện popup)
+    successJobId.value = reportData.jobId
     showSuccessModal.value = true
   } catch (error: any) {
     alert('❌ LỖI HỆ THỐNG: ' + error.message)
@@ -470,6 +479,14 @@ const submitReport = async () => {
 const closeAndGoHome = () => {
   showSuccessModal.value = false
   router.push('/')
+}
+
+// Popup job cơ bản: ĐÃ HIỂU chỉ đóng (ở lại trang, form cũ gửi lại sẽ bị chặn "ĐANG CHỜ DUYỆT" như trước);
+// KHÁM PHÁ CÔNG VIỆC VIP đóng popup trước rồi mới mở danh sách VIP để không có 2 lớp phủ chồng nhau.
+const closeBasicSuccess = () => { showSuccessModal.value = false }
+const exploreVipJobs = () => {
+  showSuccessModal.value = false
+  emit('openVipJobs')
 }
 
 const openFanpage = () => {
@@ -660,9 +677,12 @@ const openFanpage = () => {
       </div>
     </div>
 
-    <!-- POPUP THÀNH CÔNG -->
+    <!-- POPUP THÀNH CÔNG — job cơ bản (BASIC_JOB_IDS): popup mới có CTA KHÁM PHÁ CÔNG VIỆC VIP -->
+    <BasicJobSuccessModal :show="showSuccessModal && isBasicSuccess" @close="closeBasicSuccess" @explore-vip="exploreVipJobs" />
+
+    <!-- POPUP THÀNH CÔNG — job VIP dùng chung form: giữ nguyên popup cũ -->
     <Transition name="fade">
-      <div class="fixed inset-0 z-[1000] flex items-center justify-center p-4 backdrop-blur-md" v-if="showSuccessModal">
+      <div class="fixed inset-0 z-[1000] flex items-center justify-center p-4 backdrop-blur-md" v-if="showSuccessModal && !isBasicSuccess">
         <div class="absolute inset-0 bg-black/80"></div>
         <div class="relative bg-[#111726] border border-blue-500/30 w-full max-w-sm rounded-[40px] p-8 text-center shadow-[0_0_50px_rgba(37,99,235,0.2)] animate-in zoom-in duration-300">
           <div class="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
