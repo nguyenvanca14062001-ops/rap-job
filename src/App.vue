@@ -143,8 +143,8 @@ const sortedVipJobIds = computed(() =>
     })
 )
 
-// Job "giới thiệu bạn bè" — hiển thị thành mục con riêng ngay trong danh sách "Công việc hoa hồng cao"
-// (Screen 2b), thay cho card/nút "referral-friends" độc lập đã bỏ ở Screen 1. Đọc TRỰC TIẾP từ vipJobs
+// Job "giới thiệu bạn bè" — hiển thị thành nhóm 👑 CÔNG VIỆC VIP – GIỚI THIỆU BẠN BÈ trong popup "Công việc dễ làm"
+// (mobile), thay cho card/nút "referral-friends" độc lập trước đây. Đọc TRỰC TIẾP từ vipJobs
 // (raw docs vip_jobs) và dùng lại đúng bộ ID/DEFAULTS như FriendReferralSelectModal.vue — KHÔNG qua
 // mergedJobs, vì mergedJobs (dùng cho sortedVipJobIds) cố tình ẩn các id này (đã gộp vào card parent
 // 'referral-friends' trước đây) nên sẽ luôn rỗng nếu lọc qua đó. Job nào đang status !== 'hidden' thì hiện.
@@ -186,8 +186,8 @@ const referralSubJobs = computed(() => REFERRAL_SUBJOB_IDS.map(id => {
 }).filter(j => j.status !== 'hidden'))
 
 // --- Popup "Công việc dễ làm": gom tất cả công việc, 4 nhóm từ trên xuống ---
-// 1. 👑 CÔNG VIỆC VIP NGÂN HÀNG = sortedVipJobIds, 2. 👑 CÔNG VIỆC VIP – GIỚI THIỆU BẠN BÈ = referralSubJobs — cùng nguồn, cùng thứ tự /
-//    trạng thái Admin (vip_jobs) và cùng hàm bấm như màn Công việc VIP; 3. ♾️ KHÔNG GIỚI HẠN – LÀM HẰNG NGÀY = basicUnlimitedIds;
+// 1. 👑 CÔNG VIỆC VIP NGÂN HÀNG = sortedVipJobIds, 2. 👑 CÔNG VIỆC VIP – GIỚI THIỆU BẠN BÈ = referralSubJobs — thứ tự /
+//    trạng thái theo Admin (vip_jobs); 3. ♾️ KHÔNG GIỚI HẠN – LÀM HẰNG NGÀY = basicUnlimitedIds;
 //    4. GIỚI HẠN – CHỈ LÀM 1 LẦN = basicLimitedGroups.
 // Không giới hạn: được làm/nộp nhiều lần — Thread hằng ngày (+ Bình luận dạo / Đăng bài Threads – Seeding nếu mở lại, đang ở
 // REMOVED_JOB_IDS). Job VIP (kể cả APP TPBANK (NEW)) chỉ hiện ở nhóm VIP, không hiện trùng ở nhóm này.
@@ -206,13 +206,13 @@ const basicLimitedGroups = computed(() => {
   return [
     {
       key: 'survey', label: 'Công việc khảo sát', ids: basicLimitedIds.value.filter(isSurvey),
-      dotClass: 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.7)]', textClass: 'text-amber-300',
-      lineClass: 'from-amber-400/30', gridClass: 'grid-cols-2',
+      dotClass: 'bg-[#76B6E5]', textClass: 'text-[#76B6E5]',
+      lineClass: 'from-[#76B6E5]/30', gridClass: 'grid-cols-2',
     },
     {
       key: 'social', label: 'Công việc tương tác MXH', ids: basicLimitedIds.value.filter(id => !isSurvey(id)),
-      dotClass: 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.7)]', textClass: 'text-sky-300',
-      lineClass: 'from-sky-400/30', gridClass: 'grid-cols-3',
+      dotClass: 'bg-[#76B6E5]', textClass: 'text-[#76B6E5]',
+      lineClass: 'from-[#76B6E5]/30', gridClass: 'grid-cols-3',
     },
   ]
 })
@@ -224,14 +224,15 @@ const ageConfirmJobTitle = ref('')
 const ageConfirmAge = ref(18)
 
 // --- Badge text color cho danh sách CÔNG VIỆC (list đơn giản, 1 màu nền, chỉ đổi màu chữ) ---
+// Tông 200–300 (sáng) để chữ 7.5–8px trên nền badge tối vẫn đủ tương phản (≥ 6.5:1).
 function getBadgeTextClass(badge: string): string {
   const b = (badge || '').toUpperCase()
-  if (b.includes('HOT')) return 'text-red-400'
-  if (b.includes('HẰNG NGÀY')) return 'text-teal-400'
-  if (b.includes('KHÔNG GIỚI HẠN')) return 'text-emerald-400'
-  if (b.includes('SURVEY')) return 'text-violet-400'
-  if (b.includes('VIP')) return 'text-amber-400'
-  return 'text-slate-400'
+  if (b.includes('HOT')) return 'text-red-300'
+  if (b.includes('HẰNG NGÀY')) return 'text-teal-200'
+  if (b.includes('KHÔNG GIỚI HẠN')) return 'text-emerald-300'
+  if (b.includes('SURVEY')) return 'text-violet-300'
+  if (b.includes('VIP')) return 'text-amber-200'
+  return 'text-slate-300'
 }
 
 // --- KHỞI TẠO BIẾN TRẠNG THÁI HỆ THỐNG ---
@@ -267,9 +268,9 @@ const showThreadsComment = ref(false)
 const showThreadsSeeding = ref(false)
 const activePopup =ref<'nop-bai' | 'cong-viec' | 'lich-su' | ''>('')
 const mobileRejectNote = ref<string | null>(null)
-const jobCategory = ref<'basic' | 'vip' | ''>('')
-// Bottom sheet "Công việc" đang ở chế độ giới thiệu cho tài khoản mới: tiêu đề "Khám phá công việc dễ làm", ẩn banner
-// VIP, thêm nút "Khám phá tất cả công việc" — vẫn là đúng popup + danh sách job dễ làm hiện tại (mergedJobs).
+// Bottom sheet "Công việc" (mobile) chỉ còn 1 màn: danh sách Công việc dễ làm (đã gộp job VIP lên đầu) — đã bỏ màn chọn loại
+// Dễ làm / VIP và màn danh sách VIP riêng. isJobIntro: popup đang ở chế độ giới thiệu cho tài khoản mới — chỉ đổi tiêu đề thành
+// "Khám phá công việc dễ làm" (popup thấp hơn chút), vẫn đúng danh sách job như khi bấm nút CÔNG VIỆC.
 const isJobIntro = ref(false)
 
 const isAdminRoute = computed(() => route.path.includes('admin'))
@@ -520,6 +521,125 @@ const combinedHistory = computed(() => {
     }
     return { ...item, displayTime, sortTime }
   }).sort((a, b) => b.sortTime - a.sortTime)
+})
+
+// ============================================================================
+// POPUP "LỊCH SỬ HOẠT ĐỘNG" (bottom sheet mobile) — CHỈ phục vụ hiển thị: bộ lọc trạng thái + cách trình bày ngày / số xu /
+// lý do từ chối. Không đổi combinedHistory, listener Firestore, status hay số xu đã lưu — chỉ đọc các field có sẵn của đơn.
+// ============================================================================
+type HistoryStatus = 'approved' | 'pending' | 'rejected'
+type HistoryFilter = 'all' | HistoryStatus
+const HISTORY_FILTERS: { key: HistoryFilter; label: string; empty: string; activeClass: string }[] = [
+  { key: 'all', label: 'Tất cả', empty: '', activeClass: 'bg-[#EDE9F1] border-[#EDE9F1] text-[#17110F]' },
+  { key: 'pending', label: 'Chờ duyệt', empty: 'Không có đơn chờ duyệt', activeClass: 'bg-[#E4B44D] border-[#E4B44D] text-[#221704]' },
+  { key: 'approved', label: 'Đã duyệt', empty: 'Không có đơn đã duyệt', activeClass: 'bg-[#24C993] border-[#24C993] text-[#05261A]' },
+  { key: 'rejected', label: 'Từ chối', empty: 'Không có đơn bị từ chối', activeClass: 'bg-[#F07888] border-[#F07888] text-[#2B0910]' },
+]
+const HISTORY_STATUS_UI: Record<HistoryStatus, { label: string; bar: string; badge: string; xu: string }> = {
+  approved: { label: 'Đã duyệt', bar: 'bg-[#24C993]', badge: 'text-[#24C993] bg-[#24C993]/10 border-[#24C993]/30', xu: 'text-[#24C993]' },
+  pending: { label: 'Chờ duyệt', bar: 'bg-[#E4B44D]', badge: 'text-[#E4B44D] bg-[#E4B44D]/10 border-[#E4B44D]/30', xu: 'text-[#E4B44D]' },
+  rejected: { label: 'Từ chối', bar: 'bg-[#F07888]', badge: 'text-[#F07888] bg-[#F07888]/10 border-[#F07888]/30', xu: 'text-[#ABA4B0]' },
+}
+// Phạm vi dữ liệu lịch sử đang có — PHẢI khớp limit(50) của listener reports và .slice(0, 20) của listener withdrawals trong
+// initFirebaseSync. Chạm mốc thì có thể còn đơn cũ hơn chưa tải → popup ghi rõ "chỉ hiển thị … gần nhất".
+const HISTORY_REPORT_LIMIT = 50
+const HISTORY_WITHDRAW_LIMIT = 20
+const historyFilter = ref<HistoryFilter>('all')
+const historyListEl = ref<HTMLElement | null>(null)
+const sheetPanelEl = ref<HTMLElement | null>(null)
+// Chiều cao bottom sheet được giữ từ lần đổi bộ lọc đầu tiên (0 = cao tự nhiên): danh sách lọc ngắn hơn không làm popup co lại,
+// hàng bộ lọc không nhảy dưới ngón tay. max-h của popup vẫn áp dụng nên không bao giờ vượt khung màn hình.
+const historySheetH = ref(0)
+
+// Nhóm trạng thái giống giao diện cũ: approved/collected = đã duyệt (thêm 'paid' — trạng thái rút tiền cũ, trang Rút tiền cũng
+// coi là đã thanh toán), pending = chờ duyệt, còn lại = từ chối
+const historyStatusOf = (status: any): HistoryStatus =>
+  status === 'approved' || status === 'collected' || status === 'paid' ? 'approved'
+    : status === 'pending' ? 'pending'
+    : 'rejected'
+
+// Số xu của đơn: rút tiền = amountXu/amount/xu (cùng thứ tự Admin dùng khi trừ ví); đơn công việc đã duyệt = actualReward (Admin
+// ghi lúc cộng xu), thiếu thì reward; chờ duyệt / từ chối = reward lúc gửi. reward có thể là số hoặc chuỗi kiểu "25.000 xu".
+const historyXuOf = (item: any, status: HistoryStatus): number => {
+  const raw = item.type === 'withdraw'
+    ? (item.amountXu || item.amount || item.xu)
+    : (status === 'approved' ? (item.actualReward || item.reward) : item.reward)
+  if (typeof raw === 'number') return Number.isFinite(raw) ? Math.max(0, Math.round(raw)) : 0
+  return Number(String(raw ?? '').match(/\d[\d.,]*/)?.[0]?.replace(/\D/g, '')) || 0
+}
+
+// Đơn gửi từ form chung (SubmitReportView) lưu jobName kèm mức thưởng lúc gửi, VD "CHECK-IN TẠI RẠP (25.000 XU)" — bỏ phần mức
+// thưởng khi hiển thị (số xu đã có dòng riêng). Ngoặc không phải số xu, VD "APP TPBANK (NEW)", giữ nguyên.
+const historyTitleOf = (item: any): string => {
+  if (item.type === 'withdraw') return '🏦 RÚT TIỀN VỀ VÍ'
+  const name = String(item.jobName || item.jobTitleSnapshot || '').trim()
+  return name.replace(/\s*\(\s*\d[\d.,]*\s*(?:xu)?\s*\)$/i, '') || name || 'Công việc'
+}
+
+// Ngày gửi đơn dd/mm/yyyy · hh:mm theo giờ máy người dùng; đơn vừa gửi (server chưa ghi createdAt) → "Vừa xong"
+const historyDateOf = (item: any): string => {
+  const c = item.createdAt
+  const d: Date | null = c?.toDate ? c.toDate() : (typeof c === 'string' ? new Date(c) : null)
+  if (!d || isNaN(d.getTime())) return c ? String(item.displayTime ?? '') : 'Vừa xong'
+  const p = (n: number) => String(n).padStart(2, '0')
+  const day = `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`
+  // Chuỗi ngày không kèm giờ (VD "2025-10-03") thì không tự thêm giờ
+  return typeof c === 'string' && !c.includes('T') ? day : `${day} · ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+// Lý do từ chối: đơn công việc = note Admin ghi (trống thì câu mặc định như giao diện cũ); rút tiền = adminNote/rejectReason như
+// trang Rút tiền — không có, hoặc chỉ là chữ mặc định "Từ chối", thì không hiện
+const historyReasonOf = (item: any): string => {
+  if (item.status !== 'rejected') return ''
+  if (item.type === 'withdraw') {
+    const note = String(item.adminNote || item.rejectReason || '').trim()
+    return note.toLowerCase() === 'từ chối' ? '' : note
+  }
+  return String(item.note || '').trim() || 'Không đạt điều kiện duyệt.'
+}
+
+const historyCards = computed(() => combinedHistory.value
+  .map((item: any) => {
+    const status = historyStatusOf(item.status)
+    const isWithdraw = item.type === 'withdraw'
+    const xu = historyXuOf(item, status)
+    const reason = historyReasonOf(item)
+    return {
+      key: `${item.type}-${item.id}`,
+      status,
+      isWithdraw,
+      title: historyTitleOf(item),
+      date: historyDateOf(item),
+      // Dấu + chỉ cho đơn công việc ĐÃ DUYỆT (Admin cộng xu ngay lúc duyệt), dấu − cho lệnh rút ĐÃ DUYỆT (Admin trừ ví lúc duyệt).
+      // Chờ duyệt / từ chối không có dấu vì số dư chưa (hoặc không) thay đổi.
+      xuText: `${status === 'approved' && xu > 0 ? (isWithdraw ? '−' : '+') : ''}${fmtXu(xu)} xu`,
+      xuNote: status === 'pending' ? (isWithdraw ? '' : 'dự kiến')
+        : status === 'rejected' ? (isWithdraw ? '· Không trừ' : '· Không cộng') : '',
+      reason,
+      // Lý do dài: card hiện tối đa 2 dòng, bấm để mở popup xem đủ (mobileRejectNote) — cùng ngưỡng 60 ký tự như trước
+      reasonIsLong: reason.length > 60,
+    }
+  })
+  .filter(card => historyFilter.value === 'all' || card.status === historyFilter.value))
+
+// Có thể còn đơn cũ hơn chưa tải về khi chạm mốc tải (50 đơn công việc / 20 yêu cầu rút tiền)
+const historyScopeText = computed(() => [
+  myReports.value.length >= HISTORY_REPORT_LIMIT ? `${HISTORY_REPORT_LIMIT} đơn công việc` : '',
+  myWithdrawals.value.length >= HISTORY_WITHDRAW_LIMIT ? `${HISTORY_WITHDRAW_LIMIT} yêu cầu rút tiền` : '',
+].filter(Boolean).join(' và '))
+
+const historyEmptyText = computed(() => HISTORY_FILTERS.find(f => f.key === historyFilter.value)?.empty || 'Chưa có hoạt động nào')
+
+const setHistoryFilter = (key: HistoryFilter) => {
+  if (key === historyFilter.value) return
+  if (!historySheetH.value && sheetPanelEl.value) historySheetH.value = sheetPanelEl.value.getBoundingClientRect().height
+  historyFilter.value = key
+  if (historyListEl.value) historyListEl.value.scrollTop = 0
+}
+
+// Mở lại popup lịch sử luôn bắt đầu ở TẤT CẢ, chiều cao tự nhiên
+watch(activePopup, (val) => {
+  if (val !== 'lich-su') { historyFilter.value = 'all'; historySheetH.value = 0 }
 })
 
 // === LOGIC ĐỒNG BỘ THỜI GIAN THỰC CHỐNG LỖI ===
@@ -818,12 +938,12 @@ const handleScrollToVip = () => {
   if (windowWidth.value < 1024) isMenuOpen.value = false
 }
 
-// CTA "Khám phá công việc VIP" ở popup chưa đủ điều kiện rút tiền (WithdrawView): mobile mở thẳng danh sách
-// Công việc VIP trong bottom sheet "Công việc"; desktop không có bottom sheet nên về trang chủ, cuộn tới khu VIP.
+// CTA "Khám phá công việc VIP" (popup chưa đủ điều kiện rút tiền ở WithdrawView, popup thành công ở SubmitReportView / SurveyView):
+// mobile mở bottom sheet "Công việc" — job VIP nằm ngay đầu danh sách Công việc dễ làm; desktop không có bottom sheet nên về
+// trang chủ, cuộn tới khu VIP.
 const openVipJobs = () => {
   if (windowWidth.value < 1024) {
     activePopup.value = 'cong-viec'
-    jobCategory.value = 'vip'
   } else {
     handleScrollToVip()
   }
@@ -838,7 +958,7 @@ const contactSupport = (t: string) => {
 }
 
 watch(activePopup, (val) => {
-  if (val !== 'cong-viec') { jobCategory.value = ''; isJobIntro.value = false }
+  if (val !== 'cong-viec') isJobIntro.value = false
 })
 
 // Tự mở popup Khám phá công việc dễ làm 1 lần cho tài khoản mới (điều kiện: utils/jobIntro.ts) — chỉ trên mobile
@@ -852,7 +972,6 @@ const tryShowJobIntro = () => {
     if (localStorage.getItem(jobIntroSeenKey(user.uid))) return
     localStorage.setItem(jobIntroSeenKey(user.uid), '1')
   } catch { return } // không lưu được cờ (storage bị chặn) → không tự mở, tránh bật lại mỗi lần F5
-  jobCategory.value = 'basic'
   isJobIntro.value = true
   activePopup.value = 'cong-viec'
 }
@@ -1169,7 +1288,7 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
                    <p class="text-white text-[12.5px] font-black italic uppercase tracking-tight truncate">Công việc cơ bản</p>
                    <p class="text-yellow-400 text-[13px] font-black italic tracking-tighter">10.000 – 25.000 xu / job</p>
                  </div>
-                 <button @click="activePopup = 'cong-viec'; jobCategory = 'basic'" class="shrink-0 bg-red-600 active:bg-red-500 text-white px-4 py-2.5 rounded-xl text-[10.5px] font-black uppercase tracking-wide">Đăng ký</button>
+                 <button @click="activePopup = 'cong-viec'" class="shrink-0 bg-red-600 active:bg-red-500 text-white px-4 py-2.5 rounded-xl text-[10.5px] font-black uppercase tracking-wide">Đăng ký</button>
                </div>
 
                <div class="bg-[#1e1309]/70 border border-amber-500/25 rounded-[20px] px-4 py-3.5 flex items-center gap-3">
@@ -1178,7 +1297,7 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
                    <p class="text-white text-[12.5px] font-black italic uppercase tracking-tight truncate">Công việc VIP</p>
                    <p class="text-amber-400 text-[13px] font-black italic tracking-tighter">85.000 – 100.000 xu / job</p>
                  </div>
-                 <button @click="activePopup = 'cong-viec'; jobCategory = 'vip'" class="shrink-0 bg-amber-500 active:bg-amber-400 text-[#090e17] px-4 py-2.5 rounded-xl text-[10.5px] font-black uppercase tracking-wide">Đăng ký</button>
+                 <button @click="activePopup = 'cong-viec'" class="shrink-0 bg-amber-500 active:bg-amber-400 text-[#090e17] px-4 py-2.5 rounded-xl text-[10.5px] font-black uppercase tracking-wide">Đăng ký</button>
                </div>
              </div>
            </div>
@@ -1345,11 +1464,12 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
 
     <!-- BOTTOM SHEET PANEL — nằm trên thanh điều hướng (cộng thêm safe-area iPhone nếu có); chế độ giới thiệu người mới cao tối đa ~80dvh -->
     <Transition name="sheet-up">
-      <div v-if="activePopup"
+      <div v-if="activePopup" ref="sheetPanelEl"
            class="fixed bottom-[calc(90px_+_env(safe-area-inset-bottom))] left-3 right-3 z-[3950] lg:hidden rounded-[28px] overflow-hidden flex flex-col shadow-[0_-8px_40px_rgba(0,0,0,0.5)] bg-[#17110f] border border-white/10 select-none"
            :class="isJobIntro
              ? 'max-h-[min(80vh,calc(100vh_-_102px_-_env(safe-area-inset-bottom)))] supports-[height:100dvh]:max-h-[min(80dvh,calc(100dvh_-_102px_-_env(safe-area-inset-bottom)))]'
-             : 'max-h-[min(88vh,calc(100vh_-_102px_-_env(safe-area-inset-bottom)))] supports-[height:100dvh]:max-h-[min(88vh,calc(100dvh_-_102px_-_env(safe-area-inset-bottom)))]'">
+             : 'max-h-[min(88vh,calc(100vh_-_102px_-_env(safe-area-inset-bottom)))] supports-[height:100dvh]:max-h-[min(88vh,calc(100dvh_-_102px_-_env(safe-area-inset-bottom)))]'"
+           :style="activePopup === 'lich-su' && historySheetH ? { height: `${historySheetH}px` } : undefined">
 
         <!-- Handle bar -->
         <div class="flex justify-center pt-3 pb-1">
@@ -1374,133 +1494,101 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
 
         </div>
 
-        <!-- CÔNG VIỆC popup — 2-step category flow (đã đơn giản hoá: list 1 cột, ít màu/glow) -->
+        <!-- CÔNG VIỆC popup — 1 màn duy nhất: danh sách Công việc dễ làm (đã gộp job VIP). Nút CÔNG VIỆC ở thanh điều hướng, nút
+             "Đăng ký" ở mục Mức hoa hồng (trang chủ) và CTA "Khám phá công việc VIP" (openVipJobs) đều mở thẳng màn này. -->
         <div v-if="activePopup === 'cong-viec'" class="flex flex-col flex-1 min-h-0">
-          <!-- Sticky header — dynamic based on step -->
+          <!-- Sticky header -->
           <div class="sticky top-0 bg-[#171010] px-4 py-3 flex items-center justify-between gap-3 border-b border-white/10 shrink-0">
             <!-- Chế độ giới thiệu cho tài khoản mới -->
             <div v-if="isJobIntro" class="min-w-0">
               <h3 class="text-white text-[14px] font-black tracking-tight leading-snug text-balance">🎉 <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400">KHÁM PHÁ CÔNG VIỆC DỄ LÀM</span></h3>
               <p class="mt-0.5 text-slate-400 text-[11px] font-medium leading-snug text-balance">Chọn công việc phù hợp để bắt đầu nhận xu thưởng!</p>
             </div>
-            <div v-else class="flex items-center gap-2.5">
-              <!-- Back button (screen 2 only) -->
-              <button v-if="jobCategory !== ''" @click="jobCategory = ''" class="w-7 h-7 rounded-xl bg-white/10 flex items-center justify-center text-slate-400 active:scale-90 transition-transform">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-              </button>
-              <h3 class="text-white text-sm font-bold tracking-tight">
-                <template v-if="jobCategory === ''">Chọn loại công việc</template>
-                <template v-else-if="jobCategory === 'basic'">Công việc dễ làm</template>
-                <template v-else>Công việc VIP - không phí, không vốn</template>
-              </h3>
-            </div>
+            <h3 v-else class="text-white text-sm font-bold tracking-tight">Công việc dễ làm</h3>
             <button @click="activePopup = ''" class="shrink-0 w-7 h-7 rounded-xl bg-white/10 flex items-center justify-center text-slate-400 active:scale-90 transition-transform">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
 
-          <!-- SCREEN 1: Chọn loại công việc — list đơn giản, không card/glow -->
-          <div v-if="jobCategory === ''" class="flex-1 overflow-y-auto p-2">
-
-            <button @click="jobCategory = 'basic'"
-              class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl active:bg-white/5 transition-colors text-left border-b border-white/5">
-              <div class="w-11 h-11 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-xl shrink-0">⚡</div>
-              <div class="flex-1 min-w-0">
-                <p class="text-white text-[13px] font-semibold leading-tight">Công việc dễ làm</p>
-                <p class="text-red-400 text-[11px] font-semibold mt-0.5">10K – 30K xu / job</p>
-              </div>
-              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-
-            <button @click="jobCategory = 'vip'"
-              class="w-full flex items-center gap-3 px-3 py-3.5 rounded-2xl active:bg-white/5 transition-colors text-left border-b border-white/5">
-              <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-xl shrink-0">👑</div>
-              <div class="flex-1 min-w-0">
-                <p class="text-white text-[13px] font-semibold leading-tight">Công việc VIP - không phí, không vốn</p>
-                <p class="text-amber-400 text-[11px] font-semibold mt-0.5">85K – 100K xu / job</p>
-              </div>
-              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-          </div>
-
-          <!-- SCREEN 2a: Công việc dễ làm — gom TẤT CẢ công việc trong 1 popup (giữ tông tối Rạp Job), 4 nhóm từ trên xuống:
-               1. 👑 CÔNG VIỆC VIP NGÂN HÀNG (sortedVipJobIds) + 2. 👑 CÔNG VIỆC VIP – GIỚI THIỆU BẠN BÈ (referralSubJobs): card ngang tông
-                  vàng / cam, cùng dữ liệu, trạng thái Admin và hàm bấm như màn Công việc VIP (SCREEN 2b) — không phải job mới;
-               3. ♾️ KHÔNG GIỚI HẠN – LÀM HẰNG NGÀY (basicUnlimitedIds: Thread hằng ngày, tông xanh ngọc);
-               4. GIỚI HẠN – CHỈ LÀM 1 LẦN: CÔNG VIỆC KHẢO SÁT (2 cột) + CÔNG VIỆC TƯƠNG TÁC MXH (3 cột), card nhỏ.
+          <!-- Danh sách Công việc dễ làm — gom TẤT CẢ công việc trong 1 popup (giữ tông tối Rạp Job), 4 nhóm từ trên xuống:
+               1. 👑 CÔNG VIỆC VIP NGÂN HÀNG (sortedVipJobIds) + 2. 👑 CÔNG VIỆC VIP – GIỚI THIỆU BẠN BÈ (referralSubJobs): card ngang cùng
+                  tông vàng kim #F5B72E trên nền nâu đen #31210E, dữ liệu + trạng thái Admin lấy từ vip_jobs;
+               3. ♾️ KHÔNG GIỚI HẠN – LÀM HẰNG NGÀY (basicUnlimitedIds: Thread hằng ngày, xanh ngọc #21D7B0 trên nền #10332D);
+               4. GIỚI HẠN – CHỈ LÀM 1 LẦN (tiêu đề xám trung tính #A8AFBB): CÔNG VIỆC KHẢO SÁT (2 cột) + CÔNG VIỆC TƯƠNG TÁC MXH (3 cột)
+                  cùng xanh dịu #76B6E5, card nhỏ nền xám đen; số xu luôn vàng.
                Tiêu đề nhóm: ô icon rộng 14px để chữ 4 tiêu đề thẳng hàng. Trong nhóm cách 4px, giữa các nhóm 6px. Màn thấp (VD 375×667)
                không đủ chỗ thì vùng này cuộn dọc — popup luôn nằm trên thanh điều hướng nên không che nội dung / nút. -->
-          <div v-else-if="jobCategory === 'basic'" class="overflow-y-auto overscroll-y-contain flex-1 px-2 pt-1.5 pb-2 flex flex-col gap-1.5">
+          <div class="overflow-y-auto overscroll-y-contain flex-1 px-2 pt-1.5 pb-2 flex flex-col gap-1.5">
 
-            <!-- NHÓM 1 — 👑 CÔNG VIỆC VIP NGÂN HÀNG: card ngang 2 dòng (tên + nhãn / số xu + độ tuổi). Bấm → handleReceiveJob như danh sách
-                 VIP (tạm dừng / hết slot báo toast, còn lại xác nhận tuổi → /job/:id). Admin ẩn hết job VIP thì ẩn cả nhóm. -->
+            <!-- NHÓM 1 — 👑 CÔNG VIỆC VIP NGÂN HÀNG: card ngang 2 dòng (tên + nhãn / số xu + độ tuổi). Bấm → handleReceiveJob
+                 (tạm dừng / hết slot báo toast, còn lại xác nhận tuổi → /job/:id). Admin ẩn hết job VIP thì ẩn cả nhóm. -->
             <div v-if="sortedVipJobIds.length" class="shrink-0 flex flex-col gap-1">
               <div class="flex items-center gap-1.5 px-0.5">
                 <span class="w-3.5 flex justify-center shrink-0 text-[11px] leading-none">👑</span>
-                <p class="text-amber-300 text-[9.5px] font-black uppercase tracking-widest leading-tight">Công việc VIP ngân hàng</p>
+                <p class="text-[#F5B72E] text-[9.5px] font-black uppercase tracking-widest leading-tight">Công việc VIP ngân hàng</p>
               </div>
               <button v-for="id in sortedVipJobIds" :key="id" @click="handleReceiveJob(id)"
                 class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-colors text-left"
                 :class="(mergedJobs[id]?.paused || mergedJobs[id]?.soldout)
-                  ? 'opacity-50 border-amber-400/30 bg-amber-500/[0.06]'
-                  : 'border-amber-400/60 bg-gradient-to-r from-amber-500/25 via-orange-500/10 to-amber-900/5 active:from-amber-500/30 active:via-orange-500/15 shadow-[0_0_12px_rgba(245,158,11,0.2)]'">
-                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 bg-amber-500/20 border border-amber-400/50">
+                  ? 'opacity-50 border-[#F5B72E]/25 bg-[#31210E]/60'
+                  : 'border-[#F5B72E]/55 bg-[#31210E] active:bg-[#3A2812]'">
+                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 bg-[#F5B72E]/15 border border-[#F5B72E]/35">
                   {{ jobIconMap[id] || '💎' }}
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                     <p class="min-w-0 text-amber-50 text-[12px] font-semibold leading-tight tracking-tight line-clamp-3">{{ mergedJobs[id]?.title }}</p>
-                    <span class="shrink-0 text-[7.5px] font-bold uppercase leading-none px-1.5 py-[3px] rounded-md bg-white/10" :class="(mergedJobs[id]?.paused || mergedJobs[id]?.soldout) ? 'text-slate-400' : 'text-amber-400'">
+                    <span class="shrink-0 text-[8px] font-extrabold uppercase leading-none px-1.5 py-[3px] rounded-md bg-[#F5B72E]/15" :class="(mergedJobs[id]?.paused || mergedJobs[id]?.soldout) ? 'text-slate-400' : 'text-amber-200'">
                       {{ mergedJobs[id]?.soldout ? 'HẾT SLOT' : mergedJobs[id]?.paused ? 'TẠM DỪNG' : (mergedJobs[id]?.badge || 'VIP') }}
                     </span>
                   </div>
                   <div class="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
                     <span class="text-[12.5px] font-black leading-tight" :class="(mergedJobs[id]?.paused || mergedJobs[id]?.soldout) ? 'text-slate-500' : 'text-amber-300'">{{ jobRewardText(id) }}</span>
-                    <span v-if="mergedJobs[id]?.ageRequirement" class="whitespace-nowrap text-amber-100/70 text-[9.5px] font-semibold leading-tight">Từ {{ mergedJobs[id]?.ageRequirement }} tuổi</span>
+                    <span v-if="mergedJobs[id]?.ageRequirement" class="whitespace-nowrap text-amber-100/85 text-[10px] font-semibold leading-tight">Từ {{ mergedJobs[id]?.ageRequirement }} tuổi</span>
                   </div>
                 </div>
-                <svg v-if="!(mergedJobs[id]?.paused || mergedJobs[id]?.soldout)" class="w-4 h-4 shrink-0 text-amber-300" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                <svg v-if="!(mergedJobs[id]?.paused || mergedJobs[id]?.soldout)" class="w-4 h-4 shrink-0 text-[#F5B72E]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
 
-            <!-- NHÓM 2 — 👑 CÔNG VIỆC VIP – GIỚI THIỆU BẠN BÈ (ngay dưới nhóm 1): cùng dữ liệu + hàm bấm như mục Giới thiệu bạn bè ở màn
-                 Công việc VIP (referralSubJobs → handleReferralSubJob; tạm dừng / hết suất bấm không làm gì), tông cam để tách với nhóm 1.
+            <!-- NHÓM 2 — 👑 CÔNG VIỆC VIP – GIỚI THIỆU BẠN BÈ (ngay dưới nhóm 1): referralSubJobs → handleReferralSubJob
+                 (tạm dừng / hết suất bấm không làm gì), cùng tông vàng kim với nhóm 1 (VIP thống nhất 1 màu).
                  Đợi vip_jobs tải xong (vipJobsReady) để không thoáng hiện các job con mặc định trước khi biết job nào đang ẩn. -->
             <div v-if="vipJobsReady && referralSubJobs.length" class="shrink-0 flex flex-col gap-1">
               <div class="flex items-center gap-1.5 px-0.5">
                 <span class="w-3.5 flex justify-center shrink-0 text-[11px] leading-none">👑</span>
-                <p class="text-orange-300 text-[9.5px] font-black uppercase tracking-widest leading-tight">Công việc VIP – Giới thiệu bạn bè</p>
+                <p class="text-[#F5B72E] text-[9.5px] font-black uppercase tracking-widest leading-tight">Công việc VIP – Giới thiệu bạn bè</p>
               </div>
               <button v-for="job in referralSubJobs" :key="job.id"
                 @click="job.status === 'paused' ? null : job.status === 'soldout' ? null : handleReferralSubJob(job.id)"
                 class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-colors text-left"
                 :class="(job.status === 'paused' || job.status === 'soldout')
-                  ? 'opacity-50 border-orange-400/30 bg-orange-500/[0.06]'
-                  : 'border-orange-400/60 bg-gradient-to-r from-orange-500/25 via-amber-500/10 to-orange-900/5 active:from-orange-500/30 active:via-amber-500/15 shadow-[0_0_12px_rgba(249,115,22,0.2)]'">
-                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 bg-orange-500/20 border border-orange-400/50">
+                  ? 'opacity-50 border-[#F5B72E]/25 bg-[#31210E]/60'
+                  : 'border-[#F5B72E]/55 bg-[#31210E] active:bg-[#3A2812]'">
+                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 bg-[#F5B72E]/15 border border-[#F5B72E]/35">
                   {{ job.icon }}
                 </div>
                 <!-- Tên job con dài ("Mời bạn bè đăng ký APP …") nên nhãn nằm cạnh số xu ở dòng 2 — tên còn 1 dòng từ màn 360px -->
                 <div class="flex-1 min-w-0">
-                  <p class="text-orange-50 text-[12px] font-semibold leading-tight tracking-tight line-clamp-3">{{ job.title }}</p>
+                  <p class="text-amber-50 text-[12px] font-semibold leading-tight tracking-tight line-clamp-3">{{ job.title }}</p>
                   <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span class="text-[12.5px] font-black leading-tight" :class="(job.status === 'paused' || job.status === 'soldout') ? 'text-slate-500' : 'text-orange-300'">{{ job.rewardText }}</span>
-                    <span class="shrink-0 text-[7.5px] font-bold uppercase leading-none px-1.5 py-[3px] rounded-md bg-white/10" :class="(job.status === 'paused' || job.status === 'soldout') ? 'text-slate-400' : 'text-orange-300'">
+                    <span class="text-[12.5px] font-black leading-tight" :class="(job.status === 'paused' || job.status === 'soldout') ? 'text-slate-500' : 'text-amber-300'">{{ job.rewardText }}</span>
+                    <span class="shrink-0 text-[8px] font-extrabold uppercase leading-none px-1.5 py-[3px] rounded-md bg-[#F5B72E]/15" :class="(job.status === 'paused' || job.status === 'soldout') ? 'text-slate-400' : 'text-amber-200'">
                       {{ job.status === 'soldout' ? 'HẾT SUẤT' : job.status === 'paused' ? 'TẠM DỪNG' : 'VIP' }}
                     </span>
                   </div>
                 </div>
-                <svg v-if="!(job.status === 'paused' || job.status === 'soldout')" class="w-4 h-4 shrink-0 text-orange-300" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                <svg v-if="!(job.status === 'paused' || job.status === 'soldout')" class="w-4 h-4 shrink-0 text-[#F5B72E]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
 
-            <!-- NHÓM 3 — ♾️ KHÔNG GIỚI HẠN – LÀM HẰNG NGÀY: chỉ Thread hằng ngày (job VIP không hiện trùng ở đây). Ký hiệu ∞ là chữ màu emerald
+            <!-- NHÓM 3 — ♾️ KHÔNG GIỚI HẠN – LÀM HẰNG NGÀY: chỉ Thread hằng ngày (job VIP không hiện trùng ở đây). Ký hiệu ∞ là chữ màu xanh ngọc
                  (emoji ♾️ màu đen gần như không thấy trên nền tối). Card ngang gọn 2 dòng: dòng 1 tên + nhãn (thiếu chỗ thì nhãn xuống dòng),
                  dòng 2 số xu (rewardText dài thì tự xuống dòng, không cắt chữ); phải chỉ còn mũi tên. pt-3 chừa chỗ cho ribbon góc phải. -->
             <div v-if="basicUnlimitedIds.length" class="shrink-0 flex flex-col gap-1">
               <div class="flex items-center gap-1.5 px-0.5">
-                <span class="w-3.5 flex justify-center shrink-0 text-emerald-400 text-[14px] font-black leading-none">∞</span>
-                <p class="text-emerald-400 text-[9.5px] font-black uppercase tracking-widest leading-tight">Không giới hạn – làm hằng ngày</p>
+                <span class="w-3.5 flex justify-center shrink-0 text-[#21D7B0] text-[14px] font-black leading-none">∞</span>
+                <p class="text-[#21D7B0] text-[9.5px] font-black uppercase tracking-widest leading-tight">Không giới hạn – làm hằng ngày</p>
               </div>
               <template v-for="id in basicUnlimitedIds" :key="id">
                 <button @click="handleReceiveJob(id as string)"
@@ -1508,24 +1596,26 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
                   :class="[
                     mergedJobs[id as string]?.paused ? 'opacity-50' : '',
                     id === 'daily_threads'
-                      ? 'pt-3 border-teal-400/60 bg-gradient-to-r from-teal-500/20 to-emerald-500/10 active:from-teal-500/25 active:to-emerald-500/15 featured-job-row'
+                      ? 'pt-3 border-[#21D7B0]/55 bg-[#10332D] active:bg-[#13403A] featured-job-row'
                       : (id === THREADS_COMMENT_JOB_ID || id === THREADS_SEEDING_JOB_ID)
                         ? 'border-red-500/45 bg-gradient-to-r from-red-500/15 to-amber-500/[0.06] active:from-red-500/20 active:to-amber-500/10'
                         : 'border-white/10 bg-white/[0.03] active:bg-white/[0.07]'
                   ]">
 
                   <!-- Ribbon nổi bật -->
-                  <span v-if="id === 'daily_threads'" class="absolute top-0 right-0 bg-gradient-to-r from-teal-400 to-emerald-400 text-teal-950 text-[7px] font-black uppercase leading-none px-2 py-0.5 rounded-bl-lg tracking-wide">🔥 Nổi bật</span>
+                  <span v-if="id === 'daily_threads'" class="absolute top-0 right-0 bg-[#21D7B0] text-[#052E26] text-[7px] font-black uppercase leading-none px-2 py-0.5 rounded-bl-lg tracking-wide">🔥 Nổi bật</span>
 
                   <!-- Trái: icon; giữa: tên + nhãn / số xu -->
                   <div class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"
-                       :class="id === 'daily_threads' ? 'bg-teal-500/25 border border-teal-400/50' : (id === THREADS_COMMENT_JOB_ID || id === THREADS_SEEDING_JOB_ID) ? 'bg-red-500/20 border border-red-400/40' : 'bg-white/5 border border-white/10'">
+                       :class="id === 'daily_threads' ? 'bg-[#21D7B0]/15 border border-[#21D7B0]/35' : (id === THREADS_COMMENT_JOB_ID || id === THREADS_SEEDING_JOB_ID) ? 'bg-red-500/20 border border-red-400/40' : 'bg-white/5 border border-white/10'">
                     {{ jobIconMap[id as string] || '🎯' }}
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                       <p class="min-w-0 text-[12px] font-semibold leading-tight tracking-tight line-clamp-3" :class="id === 'daily_threads' ? 'text-teal-50' : 'text-white'">{{ mergedJobs[id as string]?.title }}</p>
-                      <span class="shrink-0 text-[7.5px] font-bold uppercase leading-none px-1.5 py-[3px] rounded-md bg-white/10" :class="mergedJobs[id as string]?.paused ? 'text-slate-400' : getBadgeTextClass(mergedJobs[id as string]?.badge || 'CƠ BẢN')">
+                      <!-- Dòng tên Threads rất sát ở màn 360px (chỉ dư ~2px): chữ 8px nhưng giữ font-bold + px-1 để nhãn không rộng hơn
+                           bản 7.5px/px-1.5 cũ → không bị rớt dòng làm card cao thêm -->
+                      <span class="shrink-0 text-[8px] font-bold uppercase leading-none px-1 py-[2.75px] rounded-md" :class="[id === 'daily_threads' ? 'bg-[#21D7B0]/15' : 'bg-white/10', mergedJobs[id as string]?.paused ? 'text-slate-400' : getBadgeTextClass(mergedJobs[id as string]?.badge || 'CƠ BẢN')]">
                         {{ mergedJobs[id as string]?.paused ? 'TẠM DỪNG' : (mergedJobs[id as string]?.badge || 'CƠ BẢN') }}
                       </span>
                     </div>
@@ -1535,7 +1625,7 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
                   </div>
 
                   <!-- Phải: mũi tên điều hướng -->
-                  <svg v-if="!mergedJobs[id as string]?.paused" class="w-4 h-4 shrink-0" :class="id === 'daily_threads' ? 'text-teal-300' : 'text-slate-400'" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                  <svg v-if="!mergedJobs[id as string]?.paused" class="w-4 h-4 shrink-0" :class="id === 'daily_threads' ? 'text-[#21D7B0]' : 'text-slate-400'" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </button>
               </template>
             </div>
@@ -1545,8 +1635,8 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
                  Khối không còn job (Admin ẩn hết) thì ẩn cả tiêu đề; hết sạch job giới hạn thì ẩn cả nhóm cha. -->
             <div v-if="basicLimitedIds.length" class="flex flex-col gap-1.5">
               <div class="flex items-center gap-1.5 px-0.5">
-                <span class="w-3.5 flex justify-center shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_6px_rgba(251,113,133,0.8)]"></span></span>
-                <p class="text-rose-300 text-[9.5px] font-black uppercase tracking-widest leading-tight">Giới hạn – chỉ làm 1 lần</p>
+                <span class="w-3.5 flex justify-center shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-[#A8AFBB]"></span></span>
+                <p class="text-[#A8AFBB] text-[9.5px] font-black uppercase tracking-widest leading-tight">Giới hạn – chỉ làm 1 lần</p>
               </div>
               <template v-for="group in basicLimitedGroups" :key="group.key">
                 <div v-if="group.ids.length" class="flex flex-col gap-1">
@@ -1566,7 +1656,7 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
                         <!-- Trên: icon nhỏ (nhãn bên phải) + tên công việc (cột hẹp thì xuống tối đa 4 dòng, không cắt chữ) -->
                         <div class="flex items-center justify-between gap-1 min-w-0">
                           <span class="text-[13px] leading-none shrink-0">{{ jobIconMap[id as string] || '🎯' }}</span>
-                          <span class="min-w-0 truncate text-[7px] font-bold uppercase leading-none px-1 py-[3px] rounded bg-white/10" :class="mergedJobs[id as string]?.paused ? 'text-slate-400' : getBadgeTextClass(mergedJobs[id as string]?.badge || 'CƠ BẢN')">
+                          <span class="min-w-0 truncate text-[7.5px] font-extrabold uppercase leading-none px-1 py-[2.75px] rounded bg-white/10" :class="mergedJobs[id as string]?.paused ? 'text-slate-400' : getBadgeTextClass(mergedJobs[id as string]?.badge || 'CƠ BẢN')">
                             {{ mergedJobs[id as string]?.paused ? 'TẠM DỪNG' : (mergedJobs[id as string]?.badge || 'CƠ BẢN') }}
                           </span>
                         </div>
@@ -1583,191 +1673,94 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
               </template>
             </div>
           </div>
-
-          <!-- SCREEN 2b: VIP jobs — list 1 cột, tông amber nhẹ -->
-          <div v-else-if="jobCategory === 'vip'" class="overflow-y-auto overscroll-y-contain flex-1 px-2 py-2 space-y-1.5">
-            <template v-for="id in sortedVipJobIds" :key="id">
-              <button
-                @click="handleReceiveJob(id as string)"
-                class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl border border-amber-500/10 bg-amber-500/[0.04] active:bg-amber-500/[0.08] transition-colors text-left"
-                :class="(mergedJobs[id as string]?.paused || mergedJobs[id as string]?.soldout) ? 'opacity-50' : ''">
-
-                <!-- Icon -->
-                <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-base shrink-0">
-                  {{ jobIconMap[id as string] || '💎' }}
-                </div>
-
-                <!-- Title + reward (+ độ tuổi nếu có) -->
-                <div class="flex-1 min-w-0">
-                  <p class="text-amber-100 text-[12.5px] font-semibold leading-snug line-clamp-2">{{ mergedJobs[id as string]?.title }}</p>
-                  <p class="text-[12px] font-bold mt-0.5 truncate"
-                     :class="(mergedJobs[id as string]?.paused || mergedJobs[id as string]?.soldout) ? 'text-slate-500' : 'text-amber-400'">
-                    <template v-if="mergedJobs[id as string]?.rewardText">{{ mergedJobs[id as string]?.rewardText }}</template>
-                    <template v-else>{{ fmtXu(Number(String(mergedJobs[id as string]?.reward || '0').replace(/\D/g,''))) }} xu</template>
-                    <span v-if="mergedJobs[id as string]?.ageRequirement" class="text-slate-500 font-medium"> · từ {{ mergedJobs[id as string]?.ageRequirement }} tuổi</span>
-                  </p>
-                </div>
-
-                <!-- Badge + CTA -->
-                <div class="flex flex-col items-end gap-1.5 shrink-0">
-                  <span class="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-white/10"
-                        :class="(mergedJobs[id as string]?.paused || mergedJobs[id as string]?.soldout) ? 'text-slate-400' : 'text-amber-400'">
-                    {{ mergedJobs[id as string]?.soldout ? 'HẾT SLOT' : mergedJobs[id as string]?.paused ? 'TẠM DỪNG' : (mergedJobs[id as string]?.badge || 'VIP') }}
-                  </span>
-                  <span class="flex items-center gap-0.5 text-[10.5px] font-bold"
-                        :class="(mergedJobs[id as string]?.paused || mergedJobs[id as string]?.soldout) ? 'text-slate-500' : 'text-amber-300'">
-                    {{ mergedJobs[id as string]?.soldout ? 'Hết slot' : mergedJobs[id as string]?.paused ? 'Tạm dừng' : 'Đăng ký' }}
-                    <svg v-if="!(mergedJobs[id as string]?.paused || mergedJobs[id as string]?.soldout)" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                  </span>
-                </div>
-              </button>
-            </template>
-
-            <!-- Mục con: Giới thiệu bạn bè — gộp vào ngay trong Công việc hoa hồng cao, tách rõ bằng tông emerald. Tiêu đề giống nhóm 2 của
-                 popup Công việc dễ làm (👑 CÔNG VIỆC VIP – GIỚI THIỆU BẠN BÈ). -->
-            <template v-if="referralSubJobs.length">
-              <p class="px-1 pt-1.5 pb-0 text-emerald-400 text-[9.5px] font-black uppercase tracking-widest">👑 Công việc VIP – Giới thiệu bạn bè</p>
-              <template v-for="job in referralSubJobs" :key="job.id">
-                <button
-                  @click="job.status === 'paused' ? null : job.status === 'soldout' ? null : handleReferralSubJob(job.id)"
-                  class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl border border-emerald-500/10 bg-emerald-500/[0.04] active:bg-emerald-500/[0.08] transition-colors text-left"
-                  :class="(job.status === 'paused' || job.status === 'soldout') ? 'opacity-50' : ''">
-
-                  <!-- Icon -->
-                  <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-base shrink-0">
-                    {{ job.icon }}
-                  </div>
-
-                  <!-- Title + reward -->
-                  <div class="flex-1 min-w-0">
-                    <p class="text-emerald-50 text-[12.5px] font-semibold leading-snug line-clamp-2">{{ job.title }}</p>
-                    <p class="text-[12px] font-bold mt-0.5 truncate"
-                       :class="(job.status === 'paused' || job.status === 'soldout') ? 'text-slate-500' : 'text-emerald-400'">
-                      {{ job.rewardText }}
-                    </p>
-                  </div>
-
-                  <!-- Badge + CTA -->
-                  <div class="flex flex-col items-end gap-1.5 shrink-0">
-                    <span class="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-white/10"
-                          :class="(job.status === 'paused' || job.status === 'soldout') ? 'text-slate-400' : 'text-emerald-400'">
-                      {{ job.status === 'soldout' ? 'HẾT SUẤT' : job.status === 'paused' ? 'TẠM DỪNG' : 'VIP' }}
-                    </span>
-                    <span class="flex items-center gap-0.5 text-[10.5px] font-bold"
-                          :class="(job.status === 'paused' || job.status === 'soldout') ? 'text-slate-500' : 'text-emerald-300'">
-                      {{ job.status === 'soldout' ? 'Hết suất' : job.status === 'paused' ? 'Tạm dừng' : 'Đăng ký' }}
-                      <svg v-if="!(job.status === 'paused' || job.status === 'soldout')" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                    </span>
-                  </div>
-                </button>
-              </template>
-            </template>
-
-            <div class="h-1"></div>
-          </div>
-
-          <!-- Chế độ giới thiệu: nút cố định dưới đáy (ngoài vùng cuộn) → mở popup Công việc đầy đủ (màn chọn Dễ làm / VIP) -->
-          <div v-if="isJobIntro && jobCategory === 'basic'" class="shrink-0 px-3 pt-2.5 pb-3 bg-[#171010] border-t border-white/10">
-            <button @click="isJobIntro = false; jobCategory = ''"
-              class="w-full flex items-center justify-center gap-1.5 py-3 rounded-xl bg-red-600 active:bg-red-500 text-white text-[12px] font-black uppercase tracking-wide shadow-[0_4px_14px_rgba(220,38,38,0.35)] transition-colors">
-              KHÁM PHÁ TẤT CẢ CÔNG VIỆC
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-          </div>
         </div>
 
-        <!-- LỊCH SỬ popup -->
+        <!-- LỊCH SỬ popup — header + hàng bộ lọc trạng thái đứng yên, danh sách cuộn riêng bên dưới. Dữ liệu = combinedHistory
+             (50 đơn công việc + 20 yêu cầu rút tiền gần nhất, mới nhất lên trước); historyCards chỉ lọc + định dạng để hiển thị. -->
         <div v-if="activePopup === 'lich-su'" class="flex flex-col flex-1 min-h-0">
-          <!-- Sticky header -->
-          <div class="sticky top-0 bg-[#1e1309] px-4 py-3 flex items-center justify-between border-b border-white/10 shrink-0">
-            <div class="flex items-center gap-2">
-              <div class="w-1 h-5 bg-sky-400 rounded-full shadow-[0_0_8px_rgba(56,189,248,0.6)]"></div>
-              <h3 class="text-white text-sm font-black italic uppercase tracking-tight">LỊCH SỬ HOẠT ĐỘNG</h3>
+          <div class="shrink-0 bg-[#171010] border-b border-white/10">
+            <div class="px-4 pt-2 pb-2 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-1 h-4 rounded-full bg-sky-400 shrink-0" aria-hidden="true"></span>
+                <h3 class="text-white text-[14px] font-black tracking-tight leading-none">LỊCH SỬ HOẠT ĐỘNG</h3>
+              </div>
+              <button type="button" @click="activePopup = ''" aria-label="Đóng" class="shrink-0 w-7 h-7 rounded-xl bg-white/10 flex items-center justify-center text-slate-400 active:scale-90 transition-transform">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
             </div>
-            <button @click="activePopup = ''" class="w-7 h-7 rounded-xl bg-white/10 flex items-center justify-center text-slate-400 active:scale-90 transition-transform">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-            </button>
+
+            <!-- Bộ lọc trạng thái: 4 nút chia đều 1 hàng (không cuộn ngang), nút đang chọn tô màu của trạng thái đó -->
+            <div v-if="isLoggedIn && !isDataLoading && combinedHistory.length" role="group" aria-label="Lọc lịch sử theo trạng thái"
+                 class="grid grid-cols-4 gap-1.5 px-3 pb-2.5">
+              <button v-for="f in HISTORY_FILTERS" :key="f.key" type="button" @click="setHistoryFilter(f.key)" :aria-pressed="historyFilter === f.key"
+                class="min-w-0 h-[30px] px-0.5 rounded-[10px] border text-[9px] min-[360px]:text-[10px] font-extrabold uppercase leading-none whitespace-nowrap overflow-hidden transition-colors"
+                :class="historyFilter === f.key ? f.activeClass : 'bg-[#242026] border-[#332E37] text-[#A9A2AF] active:bg-[#2C2731]'">
+                {{ f.label }}
+              </button>
+            </div>
           </div>
 
-          <!-- Scrollable content -->
-          <div class="overflow-y-auto overscroll-y-contain flex-1 px-3 py-3 space-y-2">
+          <!-- Danh sách cuộn riêng (header + bộ lọc đứng yên). Popup nằm trên thanh điều hướng nên card cuối không bị che. -->
+          <div ref="historyListEl" class="overflow-y-auto overscroll-y-contain flex-1 min-h-0 px-3 pt-2.5 pb-2 space-y-2">
 
             <div v-if="!isLoggedIn" class="text-center py-12">
-              <p class="text-slate-500 font-black italic uppercase tracking-widest text-[10px]">Vui lòng đăng nhập để xem lịch sử</p>
+              <p class="text-[#8F8896] font-bold uppercase tracking-widest text-[10px]">Vui lòng đăng nhập để xem lịch sử</p>
             </div>
 
             <div v-else-if="isDataLoading" class="text-center py-10">
               <div class="w-7 h-7 border-4 border-sky-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-              <p class="text-slate-500 text-[10px] font-black italic uppercase">Đang tải dữ liệu...</p>
+              <p class="text-[#8F8896] text-[10px] font-bold uppercase tracking-wider">Đang tải dữ liệu...</p>
             </div>
 
             <div v-else-if="combinedHistory.length === 0" class="text-center py-12">
               <div class="text-4xl mb-3">🎬</div>
-              <p class="text-slate-600 font-black italic uppercase text-[10px] tracking-[3px]">Chưa có hoạt động nào</p>
+              <p class="text-[#8F8896] font-bold uppercase text-[10px] tracking-[3px]">Chưa có hoạt động nào</p>
             </div>
 
             <template v-else>
-              <svg width="0" height="0" class="absolute">
-                <defs>
-                  <linearGradient id="sheetGoldCoin" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" style="stop-color:#fde047" />
-                    <stop offset="50%" style="stop-color:#eab308" />
-                    <stop offset="100%" style="stop-color:#854d0e" />
-                  </linearGradient>
-                </defs>
-              </svg>
+              <!-- Card: dòng 1 tên công việc (tối đa 2 dòng) + nhãn trạng thái; dòng 2 ngày gửi + số xu; đơn bị từ chối thêm lý do.
+                   Viền trái 3px theo trạng thái: đã duyệt #24C993 · chờ duyệt #E4B44D · từ chối #F07888. -->
+              <article v-for="card in historyCards" :key="card.key"
+                       class="relative overflow-hidden rounded-[14px] border border-[#332E37] bg-[#242026] pl-3.5 pr-3 py-2">
+                <span class="absolute inset-y-0 left-0 w-[3px]" :class="HISTORY_STATUS_UI[card.status].bar" aria-hidden="true"></span>
 
-              <div v-for="item in combinedHistory" :key="item.id"
-                   :class="[
-                     'relative bg-[#1e1309]/70 border border-slate-700/40 p-4 rounded-[20px] flex justify-between',
-                     item.status === 'rejected' ? 'border-rose-500/30 !bg-rose-950/10 items-start' : 'items-center'
-                   ]">
-                <div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-[20px]"
-                     :class="item.status === 'approved' || item.status === 'collected' ? 'bg-emerald-500/60'
-                           : item.status === 'pending' ? 'bg-yellow-500/60' : 'bg-rose-500/70'"></div>
-
-                <div class="pl-2 flex flex-col gap-0.5 flex-1 min-w-0">
-                  <span class="text-red-500 text-[8px] font-black tracking-[2px] opacity-80">{{ item.displayTime }}</span>
-                  <h4 class="text-white text-[11px] font-black italic uppercase tracking-tight truncate">
-                    {{ item.type === 'withdraw' ? '🏦 RÚT TIỀN VỀ VÍ' : item.jobName }}
-                  </h4>
-                  <template v-if="item.status === 'rejected' && item.type !== 'withdraw'">
-                    <p v-if="(item.note || '').length <= 60"
-                       class="text-rose-400/80 text-[8px] font-bold normal-case leading-tight">
-                      Lý do: {{ item.note || 'Không đạt điều kiện duyệt.' }}
-                    </p>
-                    <button v-else
-                            @click.stop="mobileRejectNote = item.note"
-                            class="text-rose-400 text-[8px] font-black underline underline-offset-1">
-                      Xem lý do
-                    </button>
-                  </template>
+                <!-- Tên công việc dùng <p>: style.css ép h1–h4 đậm 900, tên cần đậm vừa (600) -->
+                <div class="flex items-start gap-2">
+                  <p class="flex-1 min-w-0 text-[#F5F2F7] text-[12px] font-semibold uppercase leading-[1.35] line-clamp-2 wrap-break-word text-pretty">{{ card.title }}</p>
+                  <span class="shrink-0 mt-px w-[64px] h-[18px] inline-flex items-center justify-center rounded-md border text-[9px] font-extrabold uppercase leading-none"
+                        :class="HISTORY_STATUS_UI[card.status].badge">{{ HISTORY_STATUS_UI[card.status].label }}</span>
                 </div>
 
-                <div class="flex items-center gap-3 shrink-0">
-                  <div class="flex items-center gap-1.5">
-                    <span :class="[
-                      'text-lg font-black italic tracking-tighter',
-                      item.status === 'rejected' ? 'text-rose-400/60' : (item.type === 'withdraw' ? 'text-rose-500' : 'text-emerald-400')
-                    ]">
-                      {{ item.type === 'withdraw' ? '-' : '+' }}{{ (item.reward || item.amount || 0).toLocaleString('vi-VN') }}
-                    </span>
-                    <div class="flex flex-col items-center translate-y-[-1px]">
-                      <svg class="w-4 h-4 drop-shadow-[0_0_5px_rgba(234,179,8,0.5)]" viewBox="0 0 24 24" fill="none">
-                        <circle cx="12" cy="12" r="10" fill="url(#sheetGoldCoin)" />
-                        <path d="M12 7v10M9 10h6M9 14h6" stroke="#854d0e" stroke-width="2" stroke-linecap="round" />
-                      </svg>
-                      <span class="text-[7px] text-yellow-500 font-black not-italic leading-none mt-0.5">XU</span>
-                    </div>
-                  </div>
-                  <span v-if="item.status === 'approved' || item.status === 'collected'"
-                        class="px-2 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-[7px] font-black rounded-lg uppercase italic">✓</span>
-                  <span v-else-if="item.status === 'pending'"
-                        class="px-2 py-1 bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-[7px] font-black rounded-lg uppercase italic">⏳</span>
-                  <span v-else
-                        class="px-2 py-1 bg-rose-500/10 border border-rose-500/20 text-rose-500 text-[7px] font-black rounded-lg uppercase italic">✗</span>
+                <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                  <span class="text-[#ADA6B3] text-[10.5px] font-medium tabular-nums">{{ card.date }}</span>
+                  <p class="ml-auto text-right leading-tight whitespace-nowrap">
+                    <span class="text-[12.5px] font-bold tabular-nums"
+                          :class="card.isWithdraw && card.status === 'approved' ? 'text-[#EDE9F1]' : HISTORY_STATUS_UI[card.status].xu">{{ card.xuText }}</span>
+                    <span v-if="card.xuNote" class="ml-1 text-[10.5px] font-semibold"
+                          :class="card.status === 'rejected' ? 'text-[#F07888]' : 'text-[#ABA4B0]'">{{ card.xuNote }}</span>
+                  </p>
                 </div>
+
+                <!-- Lý do từ chối: ngắn thì hiện đủ; dài thì hiện 2 dòng, bấm để xem đủ -->
+                <p v-if="card.reason && !card.reasonIsLong" class="mt-2 rounded-lg bg-[#F07888]/10 px-2.5 py-1.5 text-[#F6CDD3] text-[11px] leading-snug wrap-break-word">
+                  <span class="font-bold text-[#F07888]">Lý do:</span> {{ card.reason }}
+                </p>
+                <button v-else-if="card.reason" type="button" @click.stop="mobileRejectNote = card.reason"
+                        class="mt-2 w-full flex items-center gap-2 rounded-lg bg-[#F07888]/10 active:bg-[#F07888]/15 px-2.5 py-1.5 text-left">
+                  <span class="flex-1 min-w-0 text-[#F6CDD3] text-[11px] leading-snug line-clamp-2 wrap-break-word"><span class="font-bold text-[#F07888]">Lý do:</span> {{ card.reason }}</span>
+                  <span class="shrink-0 inline-flex items-center gap-0.5 text-[#F07888] text-[10.5px] font-bold">Xem<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg></span>
+                </button>
+              </article>
+
+              <div v-if="!historyCards.length" class="text-center px-6 py-12">
+                <p class="text-[#D6D1DA] text-[12.5px] font-semibold">{{ historyEmptyText }}</p>
+                <p v-if="historyScopeText" class="mt-1 text-[#8F8896] text-[11px] leading-snug text-pretty">Trong {{ historyScopeText }} gần nhất</p>
               </div>
+
+              <!-- Chỉ tải 50 đơn công việc / 20 yêu cầu rút tiền gần nhất — ghi rõ khi chạm mốc để không hiểu nhầm là toàn bộ lịch sử -->
+              <p v-else-if="historyScopeText" class="pt-1 text-center text-[#8F8896] text-[10.5px] leading-snug text-pretty">
+                {{ historyFilter === 'all' ? 'Chỉ hiển thị' : 'Kết quả lọc trong' }} {{ historyScopeText }} gần nhất.
+              </p>
             </template>
 
           </div>
@@ -1775,12 +1768,12 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
           <Teleport to="body">
             <div v-if="mobileRejectNote !== null"
                  @click.self="mobileRejectNote = null"
-                 class="fixed inset-0 z-[99999] flex items-end justify-center bg-black/70 backdrop-blur-sm pb-6 px-4">
-              <div class="bg-[#1a0b08] border border-rose-500/40 rounded-2xl p-5 w-full max-w-sm shadow-xl">
-                <p class="text-rose-400 text-[10px] font-black uppercase tracking-widest mb-2">LÝ DO TỪ CHỐI</p>
-                <p class="text-white text-sm font-bold italic normal-case leading-relaxed">{{ mobileRejectNote }}</p>
+                 class="fixed inset-0 z-[99999] flex items-end justify-center bg-black/70 backdrop-blur-sm pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] px-4">
+              <div class="bg-[#242026] border border-[#3A3440] rounded-2xl p-5 w-full max-w-sm shadow-xl">
+                <p class="text-[#F07888] text-[10.5px] font-extrabold uppercase tracking-widest mb-2">LÝ DO TỪ CHỐI</p>
+                <p class="text-[#F5F2F7] text-sm font-medium normal-case leading-relaxed whitespace-pre-line wrap-break-word">{{ mobileRejectNote }}</p>
                 <button @click="mobileRejectNote = null"
-                        class="mt-4 w-full py-2.5 bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-black uppercase rounded-xl tracking-widest">
+                        class="mt-4 w-full py-2.5 bg-[#F07888]/15 border border-[#F07888]/30 text-[#F07888] text-xs font-extrabold uppercase rounded-xl tracking-widest">
                   ĐÓNG
                 </button>
               </div>
@@ -2045,10 +2038,11 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
   box-shadow: 0 0 40px rgba(239,68,68,0.8), inset 0 0 20px rgba(255,255,255,0.2);
 }
 
-/* Featured job row (daily threads) trong bottom sheet "Công việc dễ làm" — nổi bật hơn các job còn lại */
+/* Featured job row (daily threads) trong bottom sheet "Công việc dễ làm" — nổi bật hơn các job còn lại.
+   Glow xanh ngọc #21D7B0 dịu (không viền inset chồng lên border) để không lấn át nhóm VIP phía trên. */
 @keyframes featured-job-pulse {
-  0%, 100% { box-shadow: 0 0 12px rgba(20,184,166,0.35), 0 0 0 1px rgba(45,212,191,0.4) inset; }
-  50%      { box-shadow: 0 0 26px rgba(20,184,166,0.65), 0 0 0 1px rgba(45,212,191,0.7) inset; }
+  0%, 100% { box-shadow: 0 0 8px rgba(33,215,176,0.2); }
+  50%      { box-shadow: 0 0 16px rgba(33,215,176,0.38); }
 }
 .featured-job-row { animation: featured-job-pulse 2.2s ease-in-out infinite; }
 

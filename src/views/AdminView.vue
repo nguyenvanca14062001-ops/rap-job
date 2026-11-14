@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth, db } from '@/firebase'
 import { onAuthStateChanged, signOut, signInWithEmailAndPassword } from "firebase/auth"
@@ -12,6 +12,8 @@ import { normalizePhone } from '@/utils/phone'
 import { normalizeUsername } from '@/utils/username'
 import { useAdminReportSources } from '@/composables/useAdminReportSources'
 import type { ReportMode, ReportTab } from '@/composables/useAdminReportSources'
+import { useApprovalReminder } from '@/composables/useApprovalReminder'
+import type { PendingCheckResult } from '@/composables/useApprovalReminder'
 import { ABBANK_REFERRAL_JOB_ID, ABBANK_REFERRAL_REWARD } from '@/utils/referralAbbank'
 import { MOMO_REFERRAL_JOB_ID, MOMO_REFERRAL_REWARD } from '@/utils/referralMomo'
 import { LPBANK_PLUS_REFERRAL_JOB_ID, LPBANK_PLUS_REFERRAL_REWARD } from '@/utils/referralLpbankPlus'
@@ -25,6 +27,7 @@ import DailyThreadsGuideConfigTab from '@/components/admin/DailyThreadsGuideConf
 import StorageCleanupTab from '@/components/admin/StorageCleanupTab.vue'
 import PostThreadsJobConfigTab from '@/components/admin/PostThreadsJobConfigTab.vue'
 import ThreadsCountReportsTab from '@/components/admin/ThreadsCountReportsTab.vue'
+import ApprovalReminderModal from '@/components/admin/ApprovalReminderModal.vue'
 
 const dailyThreadReportsCount = ref(0)
 // Số đơn chờ của tab DUYỆT THREADS – SEEDING (BÌNH LUẬN DẠO + ĐĂNG BÀI THREADS – SEEDING) — tab tự báo lên qua listener riêng
@@ -580,6 +583,85 @@ const reportEmptyText = computed(() => {
 })
 const formatClock = (ms: number) => ms ? new Date(ms).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''
 const reportSourceLabel = (key: string) => key.replace(/^app/, 'VIP ').replace(/^other/, 'JOB THƯỜNG ').replace(/^extra/, 'JOBID LẠ ')
+
+// ============================================================================
+// NHẮC DUYỆT ĐƠN JOB KHÁC — sau lần DUYỆT TẤT CẢ ở tab JOB KHÁC: cứ 2 phút kiểm tra số đơn JOB KHÁC đang chờ, có đơn thì hiện popup
+// giữa màn hình (ApprovalReminderModal). CHỈ nhắc — không duyệt / từ chối / cộng xu, không đụng approveReport, bulkApproveOtherJobs,
+// Rules hay các tab khác. Hẹn giờ, chống trùng bộ đếm, F5, tab chạy nền: xem useApprovalReminder.
+// ============================================================================
+
+// Đang có hộp thoại / thao tác duyệt → chưa chen popup nhắc: SweetAlert (xác nhận, nhập số xu, đang xử lý, kết quả), các popup của
+// trang (từ chối, nhắn khách, gắn ví, xem ảnh / video) và mọi lớp phủ toàn màn hình của các tab con (DUYỆT THREADS – SEEDING,
+// THREAD HẰNG NGÀY…)
+const isAdminDialogOpen = () =>
+  Swal.isVisible() || showRejectPopup.value || showMessagePopup.value || walletLinkModal.value.open ||
+  !!selectedImage.value || !!playingVideoUrl.value ||
+  !!document.querySelector('.fixed.inset-0:not([data-approval-reminder])')
+
+// Số đơn JOB KHÁC đang chờ duyệt (mọi site) cho popup nhắc. Ưu tiên dữ liệu sẵn có của tab JOB KHÁC (listener ĐANG CHỜ DUYỆT của
+// useAdminReportSources — không tốn thêm lượt đọc). Không có (đang xem lịch sử / đang tìm kiếm / listener lỗi / mất kết nối) → đếm
+// 1 lần trên server (getCountFromServer, không mở listener). Đếm lỗi → báo lỗi, không coi là 0 đơn.
+const countOtherPendingForReminder = async (): Promise<PendingCheckResult> => {
+  const st = reportSourceState.value
+  const t = st.tabs.other
+  const live = !searchQuery.value.trim() && st.active && st.mode === 'pending' && t.ready && !t.errors.length && !t.fromCache
+  // Listener chưa chạm giới hạn tải → đang giữ ĐỦ mọi đơn chờ của nhóm jobId JOB KHÁC, cập nhật realtime. Không cộng phần "còn trên
+  // server": số đếm server có thể còn cũ vài giây ngay sau khi duyệt (đếm lại cách nhau ≥ 15 giây) → đếm thừa đơn đã duyệt.
+  if (live && !t.canLoadMore) return { ok: true, count: t.loaded, exact: st.unknown === 0 }
+  // Chạm giới hạn tải (rất nhiều đơn chờ) → đã tải + phần còn lại theo số đếm server đã đối chiếu
+  if (live && t.checked && !t.countErrors.length && t.total != null) return { ok: true, count: t.total, exact: t.complete }
+  try {
+    const snap = await getCountFromServer(query(collection(db, 'reports'), where('jobId', 'in', OTHER_JOB_IDS), where('status', '==', 'pending')))
+    // Listener có thể đang giữ thêm đơn JOB KHÁC ngoài danh sách jobId (jobId lạ / thiếu jobId) → lấy số lớn hơn
+    return { ok: true, count: Math.max(snap.data().count, live ? t.loaded : 0), exact: true }
+  } catch (e: any) {
+    console.error('[Admin] Nhắc duyệt đơn — lỗi đếm đơn JOB KHÁC chờ duyệt:', e)
+    return { ok: false, error: `${e?.code || 'lỗi'}: ${e?.message || e}`, atLeast: live ? t.loaded : 0 }
+  }
+}
+
+const approvalReminder = useApprovalReminder({
+  storageKey: 'admin_approval_reminder_other_jobs',
+  isBusy: isAdminDialogOpen,
+  check: countOtherPendingForReminder,
+})
+const { visible: reminderVisible, result: reminderResult, elapsedMs: reminderElapsedMs } = approvalReminder
+
+// Nút DUYỆT TẤT CẢ của tab JOB KHÁC: chạy bulkApproveOtherJobs y như cũ. Hàm đó chỉ xoá danh sách đã chọn khi đã chạy hết lượt
+// duyệt (huỷ hoặc lỗi thì giữ nguyên) → danh sách trống sau khi chạy = duyệt xong → bắt đầu chu kỳ nhắc 2 phút.
+const bulkApproveOtherJobsAndRemind = async () => {
+  const hadSelection = selectedOtherJobs.value.length > 0
+  await bulkApproveOtherJobs()
+  if (hadSelection && !selectedOtherJobs.value.length) approvalReminder.start()
+}
+
+// XEM ĐƠN NGAY: tab JOB KHÁC + ĐANG CHỜ DUYỆT + mọi site + bỏ ô tìm kiếm → hiện đủ danh sách cần xử lý (popup đếm trên mọi site).
+// Chỉ đổi bộ lọc hiển thị như khi Admin tự chọn (watcher statusFilter / loadData có sẵn), không duyệt đơn nào.
+const openOtherPendingFromReminder = () => {
+  approvalReminder.snooze()
+  activeTab.value = 'other_jobs'
+  siteFilter.value = 'all'
+  if (statusFilter.value !== 'pending') {
+    statusFilter.value = 'pending'
+  } else if (searchQuery.value.trim()) {
+    searchQuery.value = ''
+    // Đã bấm tìm (listener tìm kiếm đang thay listener của tab) → tải lại danh sách chờ duyệt; mới gõ chưa tìm thì chỉ xoá chữ
+    if (!reportSourceState.value.active) loadData('pending')
+  }
+  // Cuộn tới thanh tab; danh sách đang tải lại thì cuộn thêm 1 lần khi tải xong (trang dài ra)
+  const scrollToTabs = () => document.getElementById('admin-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  nextTick(() => {
+    scrollToTabs()
+    if (!isLoading.value) return
+    const stop = watch(isLoading, (loading) => { if (!loading) { stop(); nextTick(scrollToTabs) } })
+    setTimeout(stop, 15000)
+  })
+}
+
+// Đăng nhập Admin xong (cả sau F5) → khôi phục chu kỳ của tab này; đăng xuất → bỏ chu kỳ
+watch(isLoggedIn, (loggedIn) => { if (loggedIn) approvalReminder.resume(); else approvalReminder.reset() })
+// Rời trang Admin / đóng trang: dừng hẹn giờ + gỡ listener của bộ nhắc
+onUnmounted(() => approvalReminder.dispose())
 
 const loadVipJobs = () => {
   if (unsubVipJobs) unsubVipJobs()
@@ -1731,6 +1813,10 @@ const handleAdminLogout = async () => {
 
   <div class="admin-theme min-h-screen bg-[var(--admin-bg)] p-4 md:p-10 font-black italic uppercase text-left selection:bg-blue-200 relative" v-else>
 
+    <!-- NHẮC DUYỆT ĐƠN JOB KHÁC — popup giữa màn hình (teleport ra body), không âm thanh -->
+    <ApprovalReminderModal :show="reminderVisible" :result="reminderResult" :elapsed-ms="reminderElapsedMs"
+                           @view="openOtherPendingFromReminder" @snooze="approvalReminder.snooze()" />
+
     <!-- ZOOM ẢNH -->
     <Transition name="fade">
       <div class="fixed inset-0 z-[6000] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md cursor-zoom-out" v-if="selectedImage" @click="closeImage">
@@ -1934,7 +2020,7 @@ const handleAdminLogout = async () => {
     </div>
 
     <!-- TABS -->
-    <div class="flex gap-3 mb-6 flex-wrap">
+    <div id="admin-tabs" class="flex gap-3 mb-6 flex-wrap scroll-mt-4">
       <button :class="['px-5 py-3 rounded-xl tracking-widest transition-all text-xs', activeTab === 'app_jobs' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-[var(--admin-card)] text-[var(--admin-muted)] border border-[var(--admin-border)] hover:bg-[var(--admin-card-soft)]']" @click="activeTab = 'app_jobs'">
         APP NGÂN HÀNG ({{ reportTabBadge('app') }})
       </button>
@@ -2027,7 +2113,7 @@ const handleAdminLogout = async () => {
         <Transition name="fade">
           <div class="bg-blue-50 border-b border-blue-200 p-4 flex justify-between items-center px-6" v-if="activeTab === 'other_jobs' && selectedOtherJobs.length">
             <span class="text-[var(--admin-primary)] text-sm tracking-widest">ĐÃ CHỌN: <span class="text-[var(--admin-text)] text-lg">{{ selectedOtherJobs.length }}</span> ĐƠN</span>
-            <button class="bg-[var(--admin-primary)] hover:bg-blue-700 text-white px-6 py-3 rounded-xl text-xs font-black" @click="bulkApproveOtherJobs">DUYỆT TẤT CẢ 🚀</button>
+            <button class="bg-[var(--admin-primary)] hover:bg-blue-700 text-white px-6 py-3 rounded-xl text-xs font-black" @click="bulkApproveOtherJobsAndRemind">DUYỆT TẤT CẢ 🚀</button>
           </div>
         </Transition>
         <Transition name="fade">

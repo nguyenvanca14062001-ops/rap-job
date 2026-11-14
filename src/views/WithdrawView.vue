@@ -424,143 +424,159 @@ const handleConfirmWithdraw = async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-transparent text-slate-300 font-sans p-4 md:p-10 font-black uppercase italic tracking-tighter pb-36">
+  <div class="min-h-screen bg-transparent text-[#CFC9D4] font-sans pb-6 md:p-10">
+    <!-- Trang RÚT TIỀN — chỉ giao diện (đen – vàng kim #F6B829 – xám đậm, xanh ngọc #49DCA9 cho trạng thái). Toàn bộ logic ở <script>
+         giữ nguyên: số dư (props.userBalance), selectAmount, ảnh QR (triggerQrFileInput / handleQrFileChange / removeQr),
+         triggerWithdraw → popup xác nhận 2 bước → handleConfirmWithdraw. Lề ngang lấy theo <main> của App.vue (p-4) như trang chủ;
+         khoảng trống dưới cùng cho thanh điều hướng + safe-area đã có ở <main> (pb 96px + env(safe-area-inset-bottom)).
+         Comment phải nằm TRONG thẻ gốc: comment ở cấp gốc làm component thành fragment ở bản dev (Transition + fallthrough attrs). -->
 
-    <button @click="router.back()" class="flex items-center gap-2 text-slate-500 hover:text-white transition-colors mb-6 md:mb-10 group">
-      <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" /></svg>
-      <span class="tracking-widest text-[10px]">QUAY LẠI</span>
+    <button @click="router.back()" class="flex items-center gap-1.5 h-9 -ml-1 px-1 mb-1 md:mb-6 text-[#A9A2B0] hover:text-white transition-colors group">
+      <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+      <span class="text-[11px] font-black uppercase tracking-[0.16em]">QUAY LẠI</span>
     </button>
 
-    <div class="max-w-xl mx-auto space-y-6">
+    <div class="max-w-xl mx-auto space-y-3">
 
-      <div class="bg-[#111726] border border-slate-800 rounded-[30px] p-6 md:p-8 shadow-2xl relative overflow-hidden">
-        <!-- Top accent bar -->
-        <div class="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 rounded-t-[30px] opacity-90"></div>
-        <!-- Radial glow bg -->
-        <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-72 h-72 bg-amber-500/[0.06] rounded-full blur-[80px] pointer-events-none"></div>
-
-        <div class="text-center mb-8 relative z-10">
-          <div class="w-16 h-16 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-[0_0_30px_rgba(234,179,8,0.45)]">
-            <svg viewBox="0 0 24 24" class="w-9 h-9 drop-shadow-[0_0_10px_rgba(234,179,8,0.7)]">
-              <defs>
-                <linearGradient id="goldWithdrawCoin" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style="stop-color:#fde047"/>
-                  <stop offset="50%" style="stop-color:#eab308"/>
-                  <stop offset="100%" style="stop-color:#854d0e"/>
-                </linearGradient>
-              </defs>
-              <circle cx="12" cy="12" r="10" fill="url(#goldWithdrawCoin)"/>
-              <path d="M12 7v10M9 10h6M9 14h6" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <h1 class="text-3xl text-white">RÚT TIỀN</h1>
-          <p class="text-yellow-500 mt-2 text-xs tracking-widest">SỐ DƯ KHẢ DỤNG: {{ formatNumber(userBalance) }} XU</p>
+      <!-- Card số dư gọn: [icon ví] RÚT TIỀN / SỐ DƯ KHẢ DỤNG / số dư vàng — nền nâu đen, viền vàng mảnh -->
+      <div class="rounded-[20px] border border-[#F6B829]/30 bg-[#1D1710] px-4 py-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-[#F6B829]/15 border border-[#F6B829]/30 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-[#F6B829]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" /></svg>
+          </span>
+          <h1 class="text-[18px] leading-none tracking-tight">RÚT TIỀN</h1>
         </div>
-
-        <div class="space-y-6 relative z-10">
-          <div>
-            <label class="block text-blue-500 text-[10px] tracking-widest mb-3">CHỌN SỐ XU MUỐN RÚT</label>
-            <div class="grid grid-cols-2 gap-3">
-              <div v-for="opt in withdrawOptions" :key="opt" class="relative">
-                <div v-if="opt === 500000" class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 text-[7px] px-2 py-0.5 bg-emerald-500 text-white rounded-full font-black uppercase tracking-wider whitespace-nowrap shadow-[0_0_10px_rgba(16,185,129,0.4)]">
-                  PHỔ BIẾN
-                </div>
-                <div v-if="opt === 150000 && withdraw150kUsed" class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 text-[7px] px-2 py-0.5 bg-slate-600 text-white rounded-full font-black uppercase tracking-wider whitespace-nowrap shadow-[0_0_10px_rgba(0,0,0,0.4)]">
-                  ĐÃ DÙNG
-                </div>
-                <button
-                  @click="selectAmount(opt)"
-                  :aria-disabled="opt === 150000 && withdraw150kUsed"
-                  :class="[
-                    'w-full py-3 rounded-[14px] border-2 transition-all text-xs md:text-sm active:scale-95',
-                    opt === 150000 && withdraw150kUsed
-                      ? 'bg-[#0d121f] border-slate-800/60 text-slate-700 cursor-not-allowed opacity-60'
-                      : amount === opt
-                        ? 'bg-gradient-to-br from-yellow-500/20 to-amber-500/10 border-yellow-500 text-yellow-400 shadow-[0_0_25px_rgba(234,179,8,0.35)] ring-1 ring-yellow-500/30'
-                        : 'bg-[#0d121f] border-slate-800 text-slate-500 hover:border-slate-600'
-                  ]"
-                >
-                  {{ formatNumber(opt) }} XU
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-blue-500 text-[10px] tracking-widest mb-2">TẢI ẢNH QR NGÂN HÀNG</label>
-            <p class="text-slate-500 text-[10px] normal-case font-medium not-italic leading-relaxed mb-3">
-              Vui lòng tải ảnh mã QR ngân hàng chính chủ để nhận tiền. Ảnh QR cần rõ số tài khoản, ngân hàng và tên người nhận.
-            </p>
-
-            <div
-              v-if="!qrPreview"
-              @click="triggerQrFileInput"
-              class="w-full border-2 border-dashed border-slate-700/60 hover:border-yellow-500/50 bg-[#0d121f]/30 rounded-[20px] py-10 px-6 flex flex-col items-center justify-center cursor-pointer transition-all group"
-            >
-              <div class="text-3xl group-hover:scale-110 transition-transform mb-2">🔳</div>
-              <p class="text-[11px] tracking-widest uppercase text-slate-400 group-hover:text-white font-black">CHỌN ẢNH QR</p>
-            </div>
-
-            <div v-else class="relative w-40 mx-auto">
-              <div @click="openImage(qrPreview)" class="rounded-2xl overflow-hidden border-2 border-yellow-500/50 aspect-square bg-white cursor-zoom-in">
-                <img :src="qrPreview" class="w-full h-full object-contain" />
-              </div>
-              <button @click.stop="removeQr" class="absolute -top-2 -right-2 w-7 h-7 bg-red-500/90 hover:bg-red-600 rounded-full flex items-center justify-center text-white text-[11px] font-sans not-italic shadow-lg">✕</button>
-            </div>
-
-            <input type="file" ref="qrFileInput" @change="handleQrFileChange" accept="image/jpeg, image/png, image/jpg, image/webp" class="hidden" />
-
-            <p v-if="qrError" class="text-rose-400 text-[11px] font-sans not-italic font-bold normal-case leading-relaxed mt-2">
-              ⚠️ {{ qrError }}
-            </p>
-          </div>
-
-          <button
-            @click="triggerWithdraw"
-            :disabled="isLoading || hasPendingWithdraw"
-            :class="[
-              'w-full py-4 rounded-2xl text-[13px] tracking-widest transition-all mt-2',
-              hasPendingWithdraw
-                ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
-                : 'bg-yellow-500 hover:bg-yellow-400 text-[#090e17] active:scale-95 confirm-glow'
-            ]"
-          >
-            {{ isLoading ? 'ĐANG GỬI YÊU CẦU...' : (hasPendingWithdraw ? 'ĐANG CÓ LỆNH CHỜ DUYỆT' : 'XÁC NHẬN RÚT TIỀN') }}
-          </button>
-        </div>
+        <p class="mt-3 text-[#B3ACB9] text-[10.5px] font-bold uppercase tracking-[0.14em]">SỐ DƯ KHẢ DỤNG</p>
+        <p class="mt-1 text-[#F6B829] text-[28px] leading-none font-black tracking-tight tabular-nums">{{ formatNumber(userBalance) }} <span class="text-[15px] font-extrabold">xu</span></p>
       </div>
 
-      <div ref="historySectionRef" class="bg-[#111726] border border-slate-800 rounded-[30px] p-6 shadow-xl">
-        <div class="flex items-center gap-2 mb-6">
-          <div class="w-1 h-5 bg-emerald-500 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
-          <h2 class="text-white text-lg tracking-tighter">LỊCH SỬ RÚT TIỀN CỦA BẠN</h2>
+      <div class="rounded-[22px] border border-white/[0.07] bg-[#111017] p-3 md:p-6">
+        <!-- Mốc rút: 7 mốc + selectAmount() như cũ. Mốc 150k đã dùng vẫn bấm được (hiện cảnh báo như trước), chỉ trông mờ.
+             Nhãn PHỔ BIẾN / ĐÃ DÙNG nằm ở góc trong nút (không đè viền, không làm nút cao thêm). -->
+        <div class="flex items-center gap-2 px-0.5">
+          <span class="w-1 h-3.5 rounded-full bg-[#F6B829]"></span>
+          <p class="text-[#ECE8EF] text-[11px] font-black uppercase tracking-[0.14em]">CHỌN SỐ XU MUỐN RÚT</p>
+        </div>
+        <div class="mt-2.5 grid grid-cols-2 gap-2">
+          <button
+            v-for="opt in withdrawOptions"
+            :key="opt"
+            type="button"
+            @click="selectAmount(opt)"
+            :aria-disabled="opt === 150000 && withdraw150kUsed"
+            :aria-pressed="amount === opt"
+            :class="[
+              'relative overflow-hidden h-12 rounded-[14px] border px-2 flex items-center justify-center gap-1 transition-colors active:scale-[0.98]',
+              opt === 150000 && withdraw150kUsed
+                ? 'bg-[#19161C] border-white/[0.05] text-[#6F6876] cursor-not-allowed!'
+                : amount === opt
+                  ? 'bg-[#F6B829]/[0.12] border-[#F6B829] text-[#F6B829]'
+                  : 'bg-[#252028] border-[#3A3341] text-[#F2EEF5] hover:border-[#5A5163]'
+            ]"
+          >
+            <svg v-if="amount === opt" data-check class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" /></svg>
+            <span class="text-[14px] min-[360px]:text-[15px] font-extrabold tracking-tight tabular-nums whitespace-nowrap">{{ formatNumber(opt) }} <span class="text-[12px] font-bold">xu</span></span>
+            <span v-if="opt === 500000" class="absolute top-0 right-0 rounded-bl-[10px] bg-[#49DCA9]/15 text-[#49DCA9] text-[8px] font-extrabold tracking-wide leading-none px-1.5 py-[2px]">PHỔ BIẾN</span>
+            <span v-if="opt === 150000 && withdraw150kUsed" class="absolute top-0 right-0 rounded-bl-[10px] bg-white/[0.08] text-[#A9A2B0] text-[8px] font-extrabold tracking-wide leading-none px-1.5 py-[2px]">ĐÃ DÙNG</span>
+          </button>
         </div>
 
-        <div v-if="!myWithdrawals.length" class="py-10 text-center text-slate-600 text-[11px] normal-case font-medium not-italic">
+        <!-- Ảnh QR: khung tải nét đứt → triggerQrFileInput; chọn xong → xem trước gọn (chạm ảnh = openImage, Xóa = removeQr).
+             Định dạng ghi theo đúng accept của input (JPG, PNG, WEBP); nén + giới hạn dung lượng vẫn do handleQrFileChange xử lý. -->
+        <div class="mt-4 flex items-center gap-2 px-0.5">
+          <span class="w-1 h-3.5 rounded-full bg-[#F6B829]"></span>
+          <p class="text-[#ECE8EF] text-[11px] font-black uppercase tracking-[0.14em]">TẢI ẢNH QR NGÂN HÀNG</p>
+        </div>
+        <p class="mt-1.5 px-0.5 text-[#A9A2B0] text-[12px] font-medium leading-normal">
+          Vui lòng tải ảnh QR ngân hàng chính chủ để nhận tiền. Ảnh QR cần rõ số tài khoản, ngân hàng và tên người nhận.
+        </p>
+
+        <button
+          v-if="!qrPreview"
+          type="button"
+          @click="triggerQrFileInput"
+          class="mt-2.5 w-full rounded-[16px] border-[1.5px] border-dashed border-[#F6B829]/40 hover:border-[#F6B829]/70 bg-[#252028] active:bg-[#2B2530] px-3.5 py-3 flex items-center gap-3 text-left transition-colors"
+        >
+          <span class="w-11 h-11 rounded-xl bg-[#F6B829]/[0.12] border border-[#F6B829]/25 flex items-center justify-center shrink-0">
+            <svg class="w-[22px] h-[22px] text-[#F6B829]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" /></svg>
+          </span>
+          <span class="min-w-0">
+            <span class="block text-white text-[14px] font-bold">Chạm để tải ảnh QR</span>
+            <span class="block mt-0.5 text-[#958E9C] text-[11.5px] font-medium">Hỗ trợ ảnh JPG, PNG, WEBP</span>
+          </span>
+        </button>
+
+        <div v-else class="mt-2.5 flex items-center gap-3 rounded-[16px] border border-[#F6B829]/40 bg-[#252028] p-2.5">
+          <button type="button" @click="openImage(qrPreview)" class="w-16 h-16 rounded-xl overflow-hidden border border-white/10 bg-white shrink-0 cursor-zoom-in" aria-label="Xem ảnh QR">
+            <img :src="qrPreview" class="w-full h-full object-contain" />
+          </button>
+          <div class="flex-1 min-w-0">
+            <p class="flex items-center gap-1.5 text-white text-[13.5px] font-bold">
+              <svg class="w-4 h-4 shrink-0 text-[#49DCA9]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd" /></svg>
+              Đã chọn ảnh QR
+            </p>
+            <p class="mt-0.5 text-[#958E9C] text-[11.5px] font-medium">Chạm vào ảnh để xem lớn</p>
+          </div>
+          <button type="button" @click.stop="removeQr" class="shrink-0 h-9 px-3 rounded-xl border border-rose-400/30 bg-rose-500/10 active:bg-rose-500/20 text-rose-300 text-[12px] font-bold">✕ Xóa</button>
+        </div>
+
+        <input type="file" ref="qrFileInput" @change="handleQrFileChange" accept="image/jpeg, image/png, image/jpg, image/webp" class="hidden" />
+
+        <p v-if="qrError" class="mt-2 px-0.5 text-rose-300 text-[12px] font-semibold leading-relaxed">
+          ⚠️ {{ qrError }}
+        </p>
+
+        <!-- Nút gửi: vẫn là triggerWithdraw (kiểm tra → popup xác nhận 2 bước → handleConfirmWithdraw). Chỉ khoá đúng như cũ
+             (đang gửi / đang có lệnh chờ duyệt); chưa chọn mốc, chưa có QR, chưa đủ VIP vẫn bấm được để hiện lý do như trước. -->
+        <button
+          @click="triggerWithdraw"
+          :disabled="isLoading || hasPendingWithdraw"
+          :class="[
+            'mt-5 w-full h-[52px] rounded-[14px] flex items-center justify-center gap-2 text-[14px] font-black uppercase tracking-[0.08em] transition-colors',
+            hasPendingWithdraw
+              ? 'bg-[#2A2530] border border-white/[0.06] text-[#8E8795] cursor-not-allowed!'
+              : isLoading
+                ? 'bg-[#F6B829]/70 text-[#1A1206] cursor-wait!'
+                : 'bg-[#F6B829] hover:bg-[#FFC43D] active:bg-[#E5AA1F] text-[#1A1206]'
+          ]"
+        >
+          <svg v-if="isLoading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" /></svg>
+          <svg v-else-if="hasPendingWithdraw" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+          {{ isLoading ? 'ĐANG GỬI YÊU CẦU...' : (hasPendingWithdraw ? 'ĐANG CÓ LỆNH CHỜ DUYỆT' : 'GỬI YÊU CẦU RÚT TIỀN') }}
+        </button>
+      </div>
+
+      <div ref="historySectionRef" class="rounded-[22px] border border-white/[0.07] bg-[#111017] p-3 md:p-6">
+        <div class="flex items-center gap-2 mb-3 px-0.5">
+          <span class="w-1 h-4 rounded-full bg-[#49DCA9]"></span>
+          <h2 class="text-[15px] uppercase tracking-tight">LỊCH SỬ RÚT TIỀN CỦA BẠN</h2>
+        </div>
+
+        <div v-if="!myWithdrawals.length" class="py-8 text-center text-[#8E8795] text-[12.5px] font-medium">
           Bạn chưa có yêu cầu rút tiền nào.
         </div>
 
-        <div v-else class="space-y-3">
-          <div v-for="w in myWithdrawals" :key="w.id" class="p-4 bg-[#0d121f] border border-slate-800/80 rounded-2xl">
+        <div v-else class="space-y-2">
+          <div v-for="w in myWithdrawals" :key="w.id" class="p-3 bg-[#252028] border border-white/[0.06] rounded-2xl">
             <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div v-if="w.qrImage?.url" @click="openImage(w.qrImage.url)" class="w-12 h-12 rounded-lg overflow-hidden border border-slate-700 bg-white cursor-zoom-in flex-shrink-0">
+              <div class="flex items-center gap-3 min-w-0">
+                <div v-if="w.qrImage?.url" @click="openImage(w.qrImage.url)" class="w-11 h-11 rounded-lg overflow-hidden border border-white/10 bg-white cursor-zoom-in flex-shrink-0">
                   <img :src="w.qrImage.url" class="w-full h-full object-contain" />
                 </div>
-                <div v-else class="w-12 h-12 rounded-lg border border-slate-800 flex items-center justify-center text-slate-700 text-[7px] text-center leading-tight normal-case flex-shrink-0 p-1">
+                <div v-else class="w-11 h-11 rounded-lg border border-white/10 flex items-center justify-center text-[#6F6876] text-[8px] font-semibold text-center leading-tight flex-shrink-0 p-1">
                   Chưa có QR
                 </div>
-                <div>
-                  <p class="text-white text-sm tracking-tighter">{{ formatNumber(w.amount || 0) }} XU</p>
-                  <p class="text-slate-500 text-[9px] mt-0.5 font-sans not-italic normal-case">{{ formatDate(w.createdAt) }}</p>
+                <div class="min-w-0">
+                  <p class="text-white text-[15px] font-extrabold tracking-tight tabular-nums">{{ formatNumber(w.amount || 0) }} <span class="text-[12px] font-bold text-[#B3ACB9]">xu</span></p>
+                  <p class="text-[#958E9C] text-[11px] font-medium mt-0.5">{{ formatDate(w.createdAt) }}</p>
                 </div>
               </div>
-              <span :class="['text-[9px] px-2.5 py-1 rounded-full whitespace-nowrap font-sans not-italic normal-case', statusBadgeClass(w.status)]">{{ statusLabel(w.status) }}</span>
+              <span :class="['text-[10.5px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap', statusBadgeClass(w.status)]">{{ statusLabel(w.status) }}</span>
             </div>
-            <p v-if="w.status === 'rejected' && (w.adminNote || w.rejectReason)" class="mt-3 text-rose-400 text-[10px] normal-case font-sans not-italic font-bold leading-relaxed">
+            <p v-if="w.status === 'rejected' && (w.adminNote || w.rejectReason)" class="mt-2.5 text-rose-300 text-[12px] font-semibold leading-relaxed">
               Lý do từ chối: {{ w.adminNote || w.rejectReason }}
             </p>
-            <p v-if="(w.status === 'approved' || w.status === 'paid') && w.paidAt" class="mt-3 text-emerald-400 text-[10px] normal-case font-sans not-italic font-bold">
+            <p v-if="(w.status === 'approved' || w.status === 'paid') && w.paidAt" class="mt-2.5 text-[#49DCA9] text-[12px] font-semibold">
               Đã thanh toán lúc: {{ formatDate(w.paidAt) }}
             </p>
           </div>
@@ -571,7 +587,7 @@ const handleConfirmWithdraw = async () => {
 
     <Transition name="fade">
       <div v-if="selectedImage" class="fixed inset-0 z-[6000] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md cursor-zoom-out" @click="closeImage">
-        <button class="absolute top-6 right-6 w-12 h-12 bg-slate-800 border border-slate-700 hover:bg-red-600 rounded-full flex items-center justify-center text-white z-[6010]" @click.stop="closeImage">✕</button>
+        <button class="absolute top-6 right-6 w-12 h-12 bg-[#252028] border border-white/10 hover:bg-red-600 rounded-full flex items-center justify-center text-white z-[6010]" @click.stop="closeImage">✕</button>
         <img class="max-w-full max-h-[90vh] rounded-2xl object-contain z-[6005] cursor-default bg-white" :src="selectedImage" @click.stop />
       </div>
     </Transition>
@@ -580,38 +596,37 @@ const handleConfirmWithdraw = async () => {
       <div v-if="showConfirmModal" class="fixed inset-0 z-[6000] flex items-center justify-center px-4">
         <div class="absolute inset-0 bg-black/90 backdrop-blur-md" @click="showConfirmModal = false"></div>
 
-        <div class="relative w-full max-w-md bg-gradient-to-b from-[#1a2333] to-[#111726] border border-slate-700 rounded-[30px] p-8 md:p-10 text-center shadow-2xl">
+        <!-- Popup xác nhận 2 bước: giữ nguyên nội dung + nút + handler, chỉ đổi màu sang bảng màu mới (bỏ nền navy, glow, shimmer) -->
+        <div class="relative w-full max-w-md bg-[#17141B] border border-white/10 rounded-[28px] p-7 md:p-10 text-center shadow-2xl">
 
           <!-- STEP 1: Thông tin quy đổi -->
           <template v-if="confirmStep === 1">
             <div class="absolute -top-10 left-1/2 -translate-x-1/2">
-              <div class="w-20 h-20 bg-[#090e17] rounded-full p-2 border-2 border-slate-800">
-                <div class="w-full h-full bg-gradient-to-tr from-yellow-500 to-orange-500 rounded-full flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(234,179,8,0.5)]">
+              <div class="w-20 h-20 bg-[#111017] rounded-full p-2 border-2 border-white/10">
+                <div class="w-full h-full bg-[#F6B829] rounded-full flex items-center justify-center text-2xl">
                   🔄
                 </div>
               </div>
             </div>
 
             <h3 class="text-2xl text-white mt-8 mb-2">QUY ĐỔI TIỀN THẬT</h3>
-            <p class="text-slate-400 text-[10px] normal-case font-medium not-italic mb-6 px-4">Hệ thống áp dụng tỉ giá tự động quy đổi: XU ÷ 12</p>
+            <p class="text-[#A9A2B0] text-[12px] font-medium mb-5 px-4 text-balance">Hệ thống áp dụng tỉ giá tự động quy đổi: XU&nbsp;÷&nbsp;12</p>
 
-            <div class="bg-[#090e17] rounded-2xl py-6 px-4 border border-slate-800 mb-8 relative overflow-hidden">
-              <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full animate-[shimmer_2s_infinite]"></div>
-
-              <p class="text-yellow-500 text-2xl mb-1 drop-shadow-md">{{ formatNumber(amount || 0) }} XU</p>
-              <p class="text-slate-500 text-[10px] mb-3">=</p>
-              <p class="text-emerald-400 text-3xl font-black drop-shadow-[0_0_10px_rgba(16,185,129,0.3)]">{{ formatNumber((amount || 0) / 12) }} VNĐ</p>
+            <div class="bg-[#111017] rounded-2xl py-5 px-4 border border-white/[0.07] mb-6">
+              <p class="text-[#F6B829] text-2xl font-black tabular-nums mb-1">{{ formatNumber(amount || 0) }} XU</p>
+              <p class="text-[#8E8795] text-[11px] font-bold mb-2">=</p>
+              <p class="text-[#49DCA9] text-3xl font-black tabular-nums">{{ formatNumber((amount || 0) / 12) }} VNĐ</p>
             </div>
 
-            <p class="text-white text-xs leading-relaxed mb-8 font-medium normal-case not-italic">
+            <p class="text-[#E9E4EC] text-[13px] leading-relaxed mb-6 font-medium">
               Xác nhận quy đổi XU để chuyển thẳng vào tài khoản ngân hàng của bạn?
             </p>
 
             <div class="flex gap-3">
-              <button @click="showConfirmModal = false" class="flex-1 py-3.5 bg-[#0d121f] border border-slate-700 text-slate-400 rounded-xl hover:bg-slate-800 active:scale-95 transition-all text-xs tracking-widest">
+              <button @click="showConfirmModal = false" class="flex-1 py-3.5 bg-[#252028] border border-[#3A3341] text-[#CFC9D4] rounded-xl hover:bg-[#2D2731] active:scale-[0.98] transition-all text-xs font-black tracking-widest">
                 HỦY
               </button>
-              <button @click="confirmStep = 2" class="flex-1 py-3.5 bg-yellow-500 text-[#090e17] rounded-xl hover:bg-yellow-400 shadow-[0_0_15px_rgba(234,179,8,0.3)] active:scale-95 transition-all text-xs tracking-widest">
+              <button @click="confirmStep = 2" class="flex-1 py-3.5 bg-[#F6B829] text-[#1A1206] rounded-xl hover:bg-[#FFC43D] active:scale-[0.98] transition-all text-xs font-black tracking-widest">
                 XÁC NHẬN
               </button>
             </div>
@@ -619,37 +634,37 @@ const handleConfirmWithdraw = async () => {
 
           <!-- STEP 2: Xác nhận lần cuối -->
           <template v-else>
-            <!-- Icon cảnh báo -->
-            <div class="absolute -top-10 left-1/2 -translate-x-1/2">
-              <div class="w-20 h-20 bg-[#090e17] rounded-full p-2 border-2 border-rose-600/50 shadow-[0_0_25px_rgba(239,68,68,0.3)]">
-                <div class="w-full h-full bg-gradient-to-tr from-rose-600 to-red-500 rounded-full flex items-center justify-center text-2xl shadow-[0_0_15px_rgba(239,68,68,0.5)]">
+            <!-- Icon cảnh báo (z-10: nằm trên vạch đỏ ở mép trên popup) -->
+            <div class="absolute -top-10 left-1/2 -translate-x-1/2 z-10">
+              <div class="w-20 h-20 bg-[#111017] rounded-full p-2 border-2 border-rose-500/40">
+                <div class="w-full h-full bg-rose-600 rounded-full flex items-center justify-center text-2xl">
                   ⚠️
                 </div>
               </div>
             </div>
 
-            <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-rose-500 to-transparent rounded-t-[30px]"></div>
+            <div class="absolute top-0 left-6 right-6 h-[2px] bg-rose-500/70 rounded-b-full"></div>
 
-            <h3 class="text-xl text-white mt-8 mb-1 uppercase italic font-black tracking-tighter">BẠN CÓ CHẮC KHÔNG?</h3>
-            <p class="text-slate-400 text-[10px] normal-case font-medium not-italic mb-5 px-2 leading-relaxed">
+            <h3 class="text-xl text-white mt-8 mb-1 uppercase font-black tracking-tight">BẠN CÓ CHẮC KHÔNG?</h3>
+            <p class="text-[#A9A2B0] text-[12px] font-medium mb-5 px-2 leading-relaxed">
               Hành động này không thể hoàn tác. Hệ thống sẽ trừ XU và gửi tiền về ngân hàng của bạn.
             </p>
 
             <!-- Tóm tắt giao dịch -->
-            <div class="bg-[#090e17] rounded-2xl py-4 px-5 border border-rose-900/40 mb-6 text-left space-y-2.5">
+            <div class="bg-[#111017] rounded-2xl py-4 px-5 border border-rose-500/20 mb-6 text-left space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-slate-500 text-[10px] uppercase tracking-widest font-black">Trừ ví</span>
-                <span class="text-rose-400 font-black text-sm">-{{ formatNumber(amount || 0) }} XU</span>
+                <span class="text-[#958E9C] text-[10px] uppercase tracking-widest font-black">Trừ ví</span>
+                <span class="text-rose-400 font-black text-sm tabular-nums">-{{ formatNumber(amount || 0) }} XU</span>
               </div>
-              <div class="border-t border-slate-800"></div>
+              <div class="border-t border-white/[0.07]"></div>
               <div class="flex items-center justify-between">
-                <span class="text-slate-500 text-[10px] uppercase tracking-widest font-black">Nhận về</span>
-                <span class="text-emerald-400 font-black text-sm">+{{ formatNumber((amount || 0) / 12) }} VNĐ</span>
+                <span class="text-[#958E9C] text-[10px] uppercase tracking-widest font-black">Nhận về</span>
+                <span class="text-[#49DCA9] font-black text-sm tabular-nums">+{{ formatNumber((amount || 0) / 12) }} VNĐ</span>
               </div>
-              <div class="border-t border-slate-800" v-if="qrPreview"></div>
+              <div class="border-t border-white/[0.07]" v-if="qrPreview"></div>
               <div class="flex items-center justify-between gap-2" v-if="qrPreview">
-                <span class="text-slate-500 text-[10px] uppercase tracking-widest font-black flex-shrink-0">Mã QR</span>
-                <div class="w-12 h-12 rounded-lg overflow-hidden border border-slate-700 bg-white">
+                <span class="text-[#958E9C] text-[10px] uppercase tracking-widest font-black flex-shrink-0">Mã QR</span>
+                <div class="w-12 h-12 rounded-lg overflow-hidden border border-white/10 bg-white">
                   <img :src="qrPreview" class="w-full h-full object-contain" />
                 </div>
               </div>
@@ -657,11 +672,12 @@ const handleConfirmWithdraw = async () => {
 
             <div class="flex gap-3">
               <button @click="confirmStep = 1"
-                      class="flex-1 py-3.5 bg-[#0d121f] border border-slate-700 text-slate-400 rounded-xl hover:bg-slate-800 active:scale-95 transition-all text-xs tracking-widest">
+                      class="flex-1 py-3.5 bg-[#252028] border border-[#3A3341] text-[#CFC9D4] rounded-xl hover:bg-[#2D2731] active:scale-[0.98] transition-all text-xs font-black tracking-widest">
                 QUAY LẠI
               </button>
               <button @click="handleConfirmWithdraw" :disabled="isLoading"
-                      class="flex-1 py-3.5 bg-gradient-to-r from-rose-600 to-red-500 text-white rounded-xl hover:from-rose-500 hover:to-red-400 shadow-[0_0_20px_rgba(239,68,68,0.4)] active:scale-95 transition-all text-xs tracking-widest disabled:opacity-60">
+                      class="flex-1 py-3.5 bg-rose-600 text-white rounded-xl hover:bg-rose-500 active:scale-[0.98] transition-all text-xs font-black tracking-widest disabled:opacity-70 disabled:cursor-wait! flex items-center justify-center gap-1.5">
+                <svg v-if="isLoading" class="w-3.5 h-3.5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" /></svg>
                 {{ isLoading ? 'ĐANG GỬI YÊU CẦU...' : 'XÁC NHẬN RÚT TIỀN 🔐' }}
               </button>
             </div>
@@ -677,16 +693,4 @@ const handleConfirmWithdraw = async () => {
 <style scoped>
 .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
-
-@keyframes shimmer {
-  100% { transform: translateX(100%); }
-}
-
-@keyframes confirm-pulse {
-  0%, 100% { box-shadow: 0 10px 20px rgba(234,179,8,0.3); }
-  50%       { box-shadow: 0 10px 40px rgba(234,179,8,0.6), 0 0 80px rgba(234,179,8,0.15); }
-}
-.confirm-glow {
-  animation: confirm-pulse 2s ease-in-out infinite;
-}
 </style>
