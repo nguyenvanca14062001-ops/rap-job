@@ -114,7 +114,7 @@ const TPBANK_GUIDE = {
 const TPBANK_NEW_GUIDE = {
   // Link nhóm Zalo để lấy mã giới thiệu — nút "XEM MÃ GIỚI THIỆU" (hàng mã giới thiệu ở trang chi tiết, Bước 2 popup
   // hướng dẫn, thanh nút cuối trang) dẫn vào đây. Để trống thì nút không hiện.
-  zaloReferralLink: "https://zalo.me/g/qojnuzrueomzhhy0wmsf",
+  zaloReferralLink: "https://zalo.me/g/ld2hkjhgkfwh0hz9fwan",
   // 3 ảnh mẫu bằng chứng cần gửi — hiển thị ở trang chi tiết + làm ảnh mẫu trong popup gửi bằng chứng
   proofSampleImages: [
     "images/tpbank-new1.jpg",
