@@ -126,7 +126,7 @@ body.lite-effects [class*="backdrop-blur"] {
    z-[9999]) nên Swal bật lên từ trong popup bị chính popup che mất — VD cảnh báo
    "ĐANG CHỜ DUYỆT" ở popup nghe nhạc / poster, toast "ĐÃ SAO CHÉP!".
    10000: trên mọi popup chức năng, vẫn dưới popup thông báo Admin của App.vue
-   (z-[99997+]) và màn chặn trình duyệt in-app (z-[999999]).
+   (z-[99997+]).
    !important vì SweetAlert2 tự chèn CSS của nó vào <head> lúc chạy (sau file này).
    ════════════════════════════════════════════════════════════════ */
 .swal2-container {

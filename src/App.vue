@@ -16,7 +16,6 @@ import SupportPanel from '@/components/SupportPanel.vue'
 import Swal from 'sweetalert2'
 
 // --- IMPORT COMPONENT ---
-import AppBrowserBlocker from '@/components/AppBrowserBlocker.vue'
 import Sidebar from '@/components/home/Sidebar.vue'
 import JobSection from '@/components/home/JobSection.vue'
 import HistorySection from '@/components/home/HistorySection.vue'
@@ -1905,8 +1904,6 @@ watch([isLoggedIn, () => route.path, vipJobsReady], tryShowJobIntro)
         <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg>
       </button>
     </Transition>
-    
-    <AppBrowserBlocker />
 
   </div>
 
